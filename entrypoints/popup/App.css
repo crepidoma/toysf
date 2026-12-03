@@ -2,9 +2,9 @@ body {
   width: 380px;
 }
 
-main {
-  gap: 12px;
-  padding: 12px 16px 16px;
+main.stack {
+  gap: 10px;
+  padding: 10px 14px 12px;
 }
 
 .notice {
@@ -14,40 +14,103 @@ main {
 .page-header {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: 2px;
 }
 
-.page-header p {
-  font-size: 12px;
+.popup-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.page-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.page-title-row h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-kind {
+  flex: none;
+  font-size: 11px;
 }
 
 .module-card {
   align-self: stretch;
-  padding: 10px;
+  gap: 6px;
+  padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
 }
 
+.module-card .stack {
+  gap: 6px;
+}
+
+.page-scope-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 8px;
+}
+
+.page-scope-row button {
+  flex: none;
+}
+
 .mention-form {
   align-self: stretch;
+  gap: 6px;
+}
+
+.mention-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-self: stretch;
+  gap: 6px;
+}
+
+.mention-submit-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  align-self: stretch;
+  gap: 6px;
 }
 
 .mention-form .field {
   display: flex;
   flex-direction: column;
   align-self: stretch;
+  min-width: 0;
   gap: 2px;
 }
 
 .mention-form input[type="text"] {
   box-sizing: border-box;
   width: 100%;
-  padding: 4px 6px;
+  height: 28px;
+  padding: 3px 6px;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--bg);
   color: inherit;
   font: inherit;
+}
+
+.mention-submit-row button {
+  height: 28px;
+  white-space: nowrap;
 }
 
 details {
@@ -60,5 +123,5 @@ summary {
 }
 
 details[open] summary {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }

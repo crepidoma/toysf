@@ -60,15 +60,15 @@ popup:
   reload: Reload
   moduleDisabled: Chatter readability is turned off.
   enableModule: Turn on
-  pageInScope: This page is a target of Chatter readability.
-  pageOutOfScope: This page is not a target of Chatter readability.
+  pageInScope: Active on this page.
+  pageOutOfScope: Not active on this page.
   notRecordPage: This page is not a record page, so it cannot be registered.
   allowAdd: Apply to this page
   allowRemove: Stop applying to this page
   denyAdd: Exclude this page
   denyRemove: Stop excluding this page
   mentionRegisterHeading: Register Chatter mention
-  mentionRegisterHint: Pre-filled from the open page. Edit the keyword if needed.
+  mentionRegisterHint: Pre-filled from this page.
   mentionAddManualSummary: Add a mention manually
   openOptions: Open settings
 options:

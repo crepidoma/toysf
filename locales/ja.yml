@@ -60,15 +60,15 @@ popup:
   reload: 再読み込み
   moduleDisabled: Chatter 表示改善は無効になっています。
   enableModule: 有効にする
-  pageInScope: この画面は Chatter 表示改善の対象です。
-  pageOutOfScope: この画面は Chatter 表示改善の対象外です。
+  pageInScope: この画面は適用対象です。
+  pageOutOfScope: この画面は対象外です。
   notRecordPage: レコードページではないため、この画面は登録できません。
   allowAdd: この画面に適用する
   allowRemove: この画面への適用をやめる
   denyAdd: この画面を除外する
   denyRemove: この画面の除外をやめる
   mentionRegisterHeading: Chatter メンションを登録
-  mentionRegisterHint: 開いている画面から自動入力しました。必要に応じて置換する文字を変更してください。
+  mentionRegisterHint: 開いている画面から自動入力しました。
   mentionAddManualSummary: メンションを手動で追加する
   openOptions: 設定を開く
 options:

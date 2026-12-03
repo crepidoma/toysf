@@ -94,16 +94,21 @@ function PageSection({ tab, url, scope }: PageSectionProps) {
   const buttonLabel =
     scope.mode === 'allow' ? i18n.t(listed ? 'popup.allowRemove' : 'popup.allowAdd') : i18n.t(listed ? 'popup.denyRemove' : 'popup.denyAdd');
 
-  return (
-    <div className="stack">
-      <p>{i18n.t(inScope ? 'popup.pageInScope' : 'popup.pageOutOfScope')}</p>
-      {recordId === undefined ? (
+  if (recordId === undefined) {
+    return (
+      <div className="stack">
+        <p>{i18n.t(inScope ? 'popup.pageInScope' : 'popup.pageOutOfScope')}</p>
         <p className="hint">{i18n.t('popup.notRecordPage')}</p>
-      ) : (
-        <button type="button" onClick={toggle}>
-          {buttonLabel}
-        </button>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-scope-row">
+      <p>{i18n.t(inScope ? 'popup.pageInScope' : 'popup.pageOutOfScope')}</p>
+      <button type="button" onClick={toggle}>
+        {buttonLabel}
+      </button>
     </div>
   );
 }
@@ -134,44 +139,48 @@ function QuickMentionForm({ initialDraft, rules }: QuickMentionFormProps) {
 
   return (
     <form className="mention-form stack" onSubmit={(event) => void handleSubmit(event)}>
-      <label className="field">
-        <span>{i18n.t('common.replacer.fieldSource')}</span>
-        <input
-          type="text"
-          value={source}
-          placeholder={i18n.t('common.replacer.fieldSourcePlaceholder')}
-          onChange={(event) => {
-            setSource(event.target.value);
-            setStatus(undefined);
-          }}
-        />
-      </label>
-      <label className="field">
-        <span>{i18n.t('common.replacer.fieldName')}</span>
-        <input
-          type="text"
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-            setStatus(undefined);
-          }}
-        />
-      </label>
-      <label className="field">
-        <span>{i18n.t('common.replacer.fieldSfid')}</span>
-        <input
-          type="text"
-          value={sfid}
-          placeholder={i18n.t('common.replacer.fieldSfidPlaceholder')}
-          onChange={(event) => {
-            setSfid(event.target.value);
-            setStatus(undefined);
-          }}
-        />
-      </label>
-      <button type="submit" className="primary">
-        {i18n.t('common.replacer.addMention')}
-      </button>
+      <div className="mention-grid">
+        <label className="field">
+          <span>{i18n.t('common.replacer.fieldSource')}</span>
+          <input
+            type="text"
+            value={source}
+            placeholder={i18n.t('common.replacer.fieldSourcePlaceholder')}
+            onChange={(event) => {
+              setSource(event.target.value);
+              setStatus(undefined);
+            }}
+          />
+        </label>
+        <label className="field">
+          <span>{i18n.t('common.replacer.fieldName')}</span>
+          <input
+            type="text"
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setStatus(undefined);
+            }}
+          />
+        </label>
+      </div>
+      <div className="mention-submit-row">
+        <label className="field">
+          <span>{i18n.t('common.replacer.fieldSfid')}</span>
+          <input
+            type="text"
+            value={sfid}
+            placeholder={i18n.t('common.replacer.fieldSfidPlaceholder')}
+            onChange={(event) => {
+              setSfid(event.target.value);
+              setStatus(undefined);
+            }}
+          />
+        </label>
+        <button type="submit" className="primary">
+          {i18n.t('common.replacer.addMention')}
+        </button>
+      </div>
       {status !== undefined && (
         <p className={status.kind === 'error' ? 'error' : undefined} role={status.kind === 'error' ? 'alert' : 'status'}>
           {status.message}
@@ -205,9 +214,18 @@ function App() {
     <main className="stack">
       {/* ポップアップは今開いている画面に関する操作なので、どの画面についての操作かを見出しにする。 */}
       <header className="page-header">
-        <p className="hint">{i18n.t('extName')}</p>
-        {originPattern !== undefined && <h1>{pageLabelFromTitle(tab.title ?? '')}</h1>}
-        {recordId !== undefined && <p className="hint">{i18n.t(`common.kind.${recordKind(recordId)}`)}</p>}
+        <div className="popup-topbar">
+          <p className="hint">{i18n.t('extName')}</p>
+          <button type="button" className="link" onClick={() => void browser.runtime.openOptionsPage()}>
+            {i18n.t('popup.openOptions')}
+          </button>
+        </div>
+        {originPattern !== undefined && (
+          <div className="page-title-row">
+            <h1>{pageLabelFromTitle(tab.title ?? '')}</h1>
+            {recordId !== undefined && <span className="hint page-kind">{i18n.t(`common.kind.${recordKind(recordId)}`)}</span>}
+          </div>
+        )}
       </header>
 
       {originPattern === undefined ? (
@@ -240,10 +258,6 @@ function App() {
           )}
         </section>
       )}
-
-      <button type="button" className="link" onClick={() => void browser.runtime.openOptionsPage()}>
-        {i18n.t('popup.openOptions')}
-      </button>
     </main>
   );
 }
