@@ -73,19 +73,13 @@ main.stack {
   gap: 6px;
 }
 
+/* 左列に置換する文字・表示名を広めに揃え、右列に 18 桁の Salesforce ID と追加ボタンを縦に並べる。 */
 .mention-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-self: stretch;
-  gap: 6px;
-}
-
-.mention-submit-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr 148px;
   align-items: end;
   align-self: stretch;
-  gap: 6px;
+  gap: 6px 8px;
 }
 
 .mention-form .field {
@@ -108,7 +102,8 @@ main.stack {
   font: inherit;
 }
 
-.mention-submit-row button {
+.mention-submit {
+  width: 100%;
   height: 28px;
   white-space: nowrap;
 }

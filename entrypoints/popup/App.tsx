@@ -153,19 +153,6 @@ function QuickMentionForm({ initialDraft, rules }: QuickMentionFormProps) {
           />
         </label>
         <label className="field">
-          <span>{i18n.t('common.replacer.fieldName')}</span>
-          <input
-            type="text"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setStatus(undefined);
-            }}
-          />
-        </label>
-      </div>
-      <div className="mention-submit-row">
-        <label className="field">
           <span>{i18n.t('common.replacer.fieldSfid')}</span>
           <input
             type="text"
@@ -177,7 +164,18 @@ function QuickMentionForm({ initialDraft, rules }: QuickMentionFormProps) {
             }}
           />
         </label>
-        <button type="submit" className="primary">
+        <label className="field">
+          <span>{i18n.t('common.replacer.fieldName')}</span>
+          <input
+            type="text"
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setStatus(undefined);
+            }}
+          />
+        </label>
+        <button type="submit" className="primary mention-submit">
           {i18n.t('common.replacer.addMention')}
         </button>
       </div>
