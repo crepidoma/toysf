@@ -10,8 +10,12 @@ common:
     chatterMentions:
       name: Chatter メンション置換
       description: Chatter の入力欄で、登録したキーワードをメンションに変換します。
+    queryLogin:
+      name: ログイン補助
+      description: URL クエリー文字列(un、pw)から Salesforce のログイン情報を自動入力して送信します(既定オフ・追加権限が必要)。
   tweaksHeading: Chatter 表示改善
   mentionsHeading: Chatter メンション置換
+  queryLoginHeading: ログイン補助
   autoExpand: 「投稿を展開」を自動でクリックする
   hideSidebar: 右側の列を隠して、本文を全幅で表示する
   kind:
@@ -57,6 +61,7 @@ options:
   tabGeneral: 全般
   tabChatterTweaks: Chatter 表示改善
   tabChatterMentions: Chatter メンション置換
+  tabQueryLogin: ログイン補助
   modulesHeading: モジュール
   modulesDescription: 使用する補助機能ごとにオン、オフを切り替えられます。有効なモジュールのスクリプトだけを、許可した組織で実行します。
   moduleEnabled: このモジュールを有効にする
@@ -90,6 +95,13 @@ options:
   mentionsCancel: キャンセル
   mentionsDelete: 削除
   mentionsDeleteSelected: 選択したメンションを削除する($1 件)
+  queryLoginPermissionMissing: 設定では有効になっていますが、必要な権限がまだ許可されていません。
+  queryLoginGrantPermission: 権限を許可する
+  queryLoginPermissionDenied: 必要な権限が許可されなかったため、ログイン補助を有効にできませんでした。
+  queryLoginUsageHeading: 使い方と権限について
+  queryLoginUsageDescription: un と pw のクエリー文字列を含む Salesforce ログイン URL を開くと、リダイレクト先のログイン画面にユーザー名とパスワードを自動入力してログインボタンを押します。
+  queryLoginPermissionsNote: このモジュールを有効にするときだけ、リダイレクト前の URL を取得するための任意権限(webRequest、webNavigation、https://*.salesforce.com/*)を要求します。
+  queryLoginPrivacyNote: 取得したログイン情報はリダイレクト完了までメモリ上でのみ一時保持し、ストレージへの保存や外部送信は行いません。
   pendingOrgsDescription: 登録済みの設定に、有効にしていない組織があります。適用するには、組織を有効にしてください。開いている Salesforce の画面は、再読み込みすると反映されます。
   enableOrg: 有効にする
   enableOrgDenied: 権限が許可されなかったため、有効にできませんでした。

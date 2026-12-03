@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { parseSettings, type Settings, serializeSettings } from './settings-file.ts';
 
 const settings: Settings = {
-  modules: { chatterTweaks: true, chatterMentions: true },
+  modules: { chatterTweaks: true, chatterMentions: true, queryLogin: false },
   chatterTweaks: { autoExpand: true, hideSidebar: false },
   pageScope: {
     mode: 'deny',
@@ -134,7 +134,7 @@ describe('parseSettings', () => {
     assert.deepEqual(parseSettings(legacy), {
       ok: true,
       settings: {
-        modules: { chatterTweaks: true, chatterMentions: true },
+        modules: { chatterTweaks: true, chatterMentions: true, queryLogin: false },
         chatterTweaks: { autoExpand: false, hideSidebar: true },
         pageScope: settings.pageScope,
         chatterMentions: [],

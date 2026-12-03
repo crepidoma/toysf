@@ -2,6 +2,7 @@ import { defineConfig } from 'wxt';
 
 const LIGHTNING_HOSTS = 'https://*.lightning.force.com/*';
 const MY_SALESFORCE_HOSTS = 'https://*.my.salesforce.com/*';
+const SALESFORCE_LOGIN_HOSTS = 'https://*.salesforce.com/*';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -11,10 +12,12 @@ export default defineConfig({
     description: '__MSG_extDescription__',
     default_locale: 'en',
     // activeTab: ポップアップを開いたタブの URL を読み、組織や画面、メンション先を登録するため。
-    // scripting: 利用者が許可した組織にだけ、有効なモジュールの content script を登録するため。
+    // scripting: 利用者が許可した組織にだけ、有効なモジュールのスクリプトを登録・実行するため。
     permissions: ['storage', 'activeTab', 'scripting'],
-    // インストール時にはホスト権限を要求せず、利用者が組織ごとにポップアップから許可する。
-    optional_host_permissions: [LIGHTNING_HOSTS, MY_SALESFORCE_HOSTS],
+    // ログイン補助を有効にした利用者だけに要求する任意権限。
+    optional_permissions: ['webRequest', 'webNavigation'],
+    // インストール時にはホスト権限を要求せず、利用者が組織やモジュールを有効にしたときに許可する。
+    optional_host_permissions: [LIGHTNING_HOSTS, MY_SALESFORCE_HOSTS, SALESFORCE_LOGIN_HOSTS],
   },
   hooks: {
     // registration: 'runtime' の content script の matches を、WXT は必須の host_permissions に追加する。

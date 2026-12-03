@@ -36,6 +36,7 @@ export function serializeSettings({ modules, chatterTweaks, pageScope, chatterMe
     modules: {
       chatterTweaks: modules.chatterTweaks,
       chatterMentions: modules.chatterMentions,
+      queryLogin: modules.queryLogin,
     },
     chatterTweaks: { autoExpand: chatterTweaks.autoExpand, hideSidebar: chatterTweaks.hideSidebar },
     pageScope: {
@@ -53,13 +54,17 @@ function parseModules(value: unknown): ModulesState | undefined {
   if (!isObject(value) || typeof value.chatterTweaks !== 'boolean') {
     return undefined;
   }
-  // フェーズ 1 の設定ファイルには chatterMentions がないため、未指定なら既定値(true)にする。
+  // 古い設定ファイルには追加モジュールがないため、未指定なら既定値にする。
   if (value.chatterMentions !== undefined && typeof value.chatterMentions !== 'boolean') {
+    return undefined;
+  }
+  if (value.queryLogin !== undefined && typeof value.queryLogin !== 'boolean') {
     return undefined;
   }
   return {
     chatterTweaks: value.chatterTweaks,
     chatterMentions: value.chatterMentions ?? DEFAULT_MODULES.chatterMentions,
+    queryLogin: value.queryLogin ?? DEFAULT_MODULES.queryLogin,
   };
 }
 

@@ -12,7 +12,10 @@ export type ChatterTweaks = {
 export const vault = {
   modules: storage.defineItem<ModulesState>('local:modules', {
     fallback: DEFAULT_MODULES,
-    version: 1,
+    version: 2,
+    migrations: {
+      2: (prev: Partial<ModulesState>) => ({ ...DEFAULT_MODULES, ...prev }),
+    },
   }),
   chatterTweaks: storage.defineItem<ChatterTweaks>('local:chatterTweaks', {
     fallback: { autoExpand: true, hideSidebar: true },

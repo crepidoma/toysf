@@ -10,10 +10,12 @@ SF Toys(以下「本拡張機能」)が扱う情報と、その扱い方を説�
 
 本拡張機能は、次の情報を保存します。
 
-- モジュール設定: 各補助モジュール(Chatter 表示改善、Chatter メンション置換)のオン、オフ
+- モジュール設定: 各補助モジュール(Chatter 表示改善、Chatter メンション置換、ログイン補助)のオン、オフ
 - Chatter 表示改善の設定: 「投稿を展開」の自動クリックと右側の列の非表示のオン、オフ、適用する画面の方式(ホワイトリストまたはブラックリスト)
 - 登録した画面: 利用者がポップアップで登録した画面ごとに、Salesforce のレコード ID、画面の名前(登録したときのタブのタイトルから作成したもの)、組織の Lightning Experience のホスト名
 - 登録したメンション: 利用者が登録した組織のホスト名、置換する文字、表示名、Salesforce ID
+
+ログイン補助を有効にしている場合、URL クエリー文字列(`un`、`pw`)に含まれる認証情報はリダイレクト完了までメモリ上でのみ一時保持し、ログインフォームへの入力直後に破棄します。認証情報をストレージに保存したり、外部へ送信したりすることはありません。
 
 利用者が有効にした組織は、Chrome の権限(ホスト権限)として Chrome が管理します。本拡張機能は、この一覧を別に保存しません。
 
@@ -49,10 +51,12 @@ This policy describes what information SF Toys ("the extension") handles and how
 
 The extension stores the following information:
 
-- Module settings: whether each helper module (Chatter readability, Chatter mentions) is enabled
+- Module settings: whether each helper module (Chatter readability, Chatter mentions, Query string login) is enabled
 - Chatter readability settings: whether automatically clicking "Expand Post" and hiding the right column are on, and the scope mode (allowlist or blocklist)
 - Registered pages: for each page the user registers from the popup, the Salesforce record ID, the page name (derived from the tab title at registration time), and the Lightning Experience host name of the org
 - Registered mentions: for each mention registered by the user, the org host name, keyword, display name, and Salesforce ID
+
+When Query string login is enabled, credentials in the URL query string (`un`, `pw`) are held transiently in memory only until the redirect completes and are discarded immediately after filling the login form. They are never saved to storage or transmitted externally.
 
 The orgs the user enables are managed by Chrome as permissions (host permissions). The extension does not store a separate list of them.
 

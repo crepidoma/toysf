@@ -1,19 +1,21 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 
 import { MentionsTab } from './MentionsTab.tsx';
+import { QueryLoginTab } from './QueryLoginTab.tsx';
 import { PendingOrgs, SelectableTable, SelectCell } from './shared.tsx';
 
 import './App.css';
 
-type TabId = 'general' | 'chatterTweaks' | 'chatterMentions';
+type TabId = 'general' | 'chatterTweaks' | 'chatterMentions' | 'queryLogin';
 
 const TABS: readonly {
   id: TabId;
-  labelKey: 'options.tabGeneral' | 'options.tabChatterTweaks' | 'options.tabChatterMentions';
+  labelKey: 'options.tabGeneral' | 'options.tabChatterTweaks' | 'options.tabChatterMentions' | 'options.tabQueryLogin';
 }[] = [
   { id: 'general', labelKey: 'options.tabGeneral' },
   { id: 'chatterTweaks', labelKey: 'options.tabChatterTweaks' },
   { id: 'chatterMentions', labelKey: 'options.tabChatterMentions' },
+  { id: 'queryLogin', labelKey: 'options.tabQueryLogin' },
 ];
 
 type TabPanelProps = {
@@ -43,8 +45,15 @@ function TabPanel({ id, active, onBeforeMatch, children }: TabPanelProps) {
   );
 }
 
-function ModulesSection({ modules }: { modules: ModulesState }) {
-  const toggleModule = (id: ModuleId, enabled: boolean) => void vault.modules.setValue({ ...modules, [id]: enabled });
+type ModulesSectionProps = {
+  modules: ModulesState;
+  hasQueryLoginPermission: boolean;
+  onToggleQueryLogin: (enabled: boolean) => Promise<void>;
+  queryLoginDenied: boolean;
+};
+
+function ModulesSection({ modules, hasQueryLoginPermission, onToggleQueryLogin, queryLoginDenied }: ModulesSectionProps) {
+  const toggleModule = (id: 'chatterTweaks' | 'chatterMentions', enabled: boolean) => void vault.modules.setValue({ ...modules, [id]: enabled });
 
   return (
     <section className="stack">
@@ -71,6 +80,22 @@ function ModulesSection({ modules }: { modules: ModulesState }) {
             checked={modules.chatterMentions}
             onChange={(enabled) => toggleModule('chatterMentions', enabled)}
             ariaLabel={i18n.t('common.modules.chatterMentions.name')}
+          />
+        </li>
+        <li className="module-item">
+          <div className="stack module-item-info">
+            <span className="module-item-title">{i18n.t('common.modules.queryLogin.name')}</span>
+            <p className="hint">{i18n.t('common.modules.queryLogin.description')}</p>
+            {queryLoginDenied && (
+              <p className="error" role="alert">
+                {i18n.t('options.queryLoginPermissionDenied')}
+              </p>
+            )}
+          </div>
+          <Switch
+            checked={modules.queryLogin && hasQueryLoginPermission}
+            onChange={(enabled) => void onToggleQueryLogin(enabled)}
+            ariaLabel={i18n.t('common.modules.queryLogin.name')}
           />
         </li>
       </ul>
@@ -290,17 +315,61 @@ function SettingsTransfer({
 
 function App() {
   const [activeTab, setActiveTab] = useState<TabId>('general');
+  const [queryLoginDenied, setQueryLoginDenied] = useState(false);
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
 
   const origins = useOrgOrigins();
+  const hasQueryLoginPermission = useQueryLoginPermission();
   const modules = useStoredValue(vault.modules);
   const tweaks = useStoredValue(vault.chatterTweaks);
   const scope = useStoredValue(vault.pageScope);
   const mentions = useStoredValue(vault.chatterMentions);
 
-  if (origins === undefined || modules === undefined || tweaks === undefined || scope === undefined || mentions === undefined) {
+  if (
+    origins === undefined ||
+    hasQueryLoginPermission === undefined ||
+    modules === undefined ||
+    tweaks === undefined ||
+    scope === undefined ||
+    mentions === undefined
+  ) {
     return null;
   }
+
+  const grantQueryLoginPermission = async (): Promise<boolean> => {
+    setQueryLoginDenied(false);
+    const granted = await browser.permissions.request({
+      permissions: [...QUERY_LOGIN_PERMISSIONS.permissions],
+      origins: [...QUERY_LOGIN_PERMISSIONS.origins],
+    });
+    if (!granted) {
+      setQueryLoginDenied(true);
+    }
+    return granted;
+  };
+
+  const toggleQueryLogin = async (enabled: boolean): Promise<void> => {
+    if (enabled) {
+      const granted = await grantQueryLoginPermission();
+      if (!granted) {
+        return;
+      }
+      await vault.modules.setValue({ ...modules, queryLogin: true });
+      return;
+    }
+
+    setQueryLoginDenied(false);
+    await vault.modules.setValue({ ...modules, queryLogin: false });
+    await browser.permissions.remove({ permissions: [...QUERY_LOGIN_PERMISSIONS.permissions] });
+    // 個別に許可された *.my.salesforce.com 組織がない場合だけ、ワイルドカードのホスト権限も解除する。
+    const hasMySalesforceOrg = origins.some((origin) => {
+      const host = hostOfOriginPattern(origin);
+      return host !== undefined && isMySalesforceHost(host);
+    });
+    if (!hasMySalesforceOrg) {
+      await browser.permissions.remove({ origins: [...QUERY_LOGIN_PERMISSIONS.origins] });
+    }
+  };
 
   const setMode = (mode: PageScopeMode) => void vault.pageScope.setValue({ ...scope, mode });
 
@@ -372,7 +441,12 @@ function App() {
 
       <div className="tabpanels">
         <TabPanel id="general" active={activeTab === 'general'} onBeforeMatch={() => selectTab('general')}>
-          <ModulesSection modules={modules} />
+          <ModulesSection
+            modules={modules}
+            hasQueryLoginPermission={hasQueryLoginPermission}
+            onToggleQueryLogin={toggleQueryLogin}
+            queryLoginDenied={queryLoginDenied}
+          />
 
           <section className="stack">
             <h2>{i18n.t('options.orgsHeading')}</h2>
@@ -428,6 +502,18 @@ function App() {
 
         <TabPanel id="chatterMentions" active={activeTab === 'chatterMentions'} onBeforeMatch={() => selectTab('chatterMentions')}>
           <MentionsTab origins={origins} modules={modules} mentions={mentions} />
+        </TabPanel>
+
+        <TabPanel id="queryLogin" active={activeTab === 'queryLogin'} onBeforeMatch={() => selectTab('queryLogin')}>
+          <QueryLoginTab
+            modules={modules}
+            hasPermission={hasQueryLoginPermission}
+            onToggle={toggleQueryLogin}
+            onGrantPermission={async () => {
+              await grantQueryLoginPermission();
+            }}
+            permissionDenied={queryLoginDenied}
+          />
         </TabPanel>
       </div>
     </main>
