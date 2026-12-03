@@ -1,5 +1,5 @@
 extName: SF Toys
-extDescription: "Salesforce の画面操作を補助するツール集です。Chatter の表示改善やメンション置換を提供します。Salesforce 社とは関係のない非公式の拡張機能です。"
+extDescription: "Salesforce の画面操作を補助するツール集です。Chatter 表示改善、メンション置換、クエリーログインを提供します。Salesforce 社とは関係のない非公式の拡張機能です。"
 common:
   # ポップアップと設定ページの <html lang> に入れる、この文言の言語。
   lang: ja

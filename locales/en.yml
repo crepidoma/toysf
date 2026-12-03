@@ -1,5 +1,5 @@
 extName: SF Toys
-extDescription: "Helper tools for everyday Salesforce operations: Chatter readability and mention replacement. Unofficial, not affiliated with Salesforce."
+extDescription: "Helper tools for Salesforce: Chatter readability, mention replacement, and query login. Unofficial, not affiliated with Salesforce."
 common:
   # ポップアップと設定ページの <html lang> に入れる、この文言の言語。
   lang: en
