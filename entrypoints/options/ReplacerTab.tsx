@@ -90,6 +90,17 @@ function kindLabel(kind: RuleKind): string {
   }
 }
 
+function sourcePlaceholder(kind: RuleKind): string {
+  switch (kind) {
+    case 'mention':
+      return i18n.t('common.replacer.fieldSourcePlaceholder');
+    case 'static':
+      return '@daily';
+    case 'date':
+      return '{{today}}';
+  }
+}
+
 type RuleFormFieldsProps = {
   state: RuleFormState;
   defaultOrgHost: string;
@@ -113,7 +124,7 @@ function RuleFormFields({ state, defaultOrgHost, onChange, orgDatalistId, format
 
   return (
     <div className="stack rule-form-fields">
-      <div className="form-grid">
+      <div className="form-grid form-grid-primary">
         <label className="field">
           <span>{i18n.t('common.replacer.fieldKind')}</span>
           <select value={state.kind} onChange={(event) => handleKindChange(event.target.value as RuleKind)}>
@@ -139,7 +150,7 @@ function RuleFormFields({ state, defaultOrgHost, onChange, orgDatalistId, format
           <input
             type="text"
             value={state.source}
-            placeholder={i18n.t('common.replacer.fieldSourcePlaceholder')}
+            placeholder={sourcePlaceholder(state.kind)}
             onChange={(event) => update({ source: event.target.value })}
           />
         </label>
@@ -167,7 +178,12 @@ function RuleFormFields({ state, defaultOrgHost, onChange, orgDatalistId, format
         <div className="stack rule-subfields">
           <label className="field">
             <span>{i18n.t('common.replacer.fieldTarget')}</span>
-            <textarea rows={3} value={state.target} onChange={(event) => update({ target: event.target.value })} />
+            <textarea
+              rows={4}
+              value={state.target}
+              placeholder={i18n.t('common.replacer.fieldTargetPlaceholder')}
+              onChange={(event) => update({ target: event.target.value })}
+            />
           </label>
           <p className="hint">{i18n.t('options.replacerStaticHint')}</p>
         </div>
@@ -175,7 +191,7 @@ function RuleFormFields({ state, defaultOrgHost, onChange, orgDatalistId, format
 
       {state.kind === 'date' && (
         <div className="stack rule-subfields">
-          <div className="form-grid">
+          <div className="form-grid form-grid-date">
             <label className="field">
               <span>{i18n.t('common.replacer.fieldFormat')}</span>
               <input

@@ -55,6 +55,7 @@ h1 {
 /* セクションの区切りが分かるように、セクションごとに枠で囲む。 */
 section {
   align-self: stretch;
+  min-width: 0;
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -128,8 +129,16 @@ button:disabled {
 }
 
 .table-wrapper,
+.table-scroll,
 .table-wrapper table {
   align-self: stretch;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .notice {
@@ -162,9 +171,28 @@ button:disabled {
   gap: 8px;
 }
 
+/* 1 行目 (種類 / 組織のホスト名 / 置換する文字) は長いホスト名を見やすくするため幅を配分する。 */
+.form-grid-primary {
+  grid-template-columns: minmax(110px, 150px) minmax(200px, 1.5fr) minmax(160px, 1fr);
+}
+
+/* 日時の 2 行目 (フォーマット / 日数オフセット) はフォーマット側を広めにする。 */
+.form-grid-date {
+  grid-template-columns: minmax(200px, 2fr) minmax(110px, 1fr);
+}
+
+@media (max-width: 600px) {
+  .form-grid-primary,
+  .form-grid-date {
+    grid-template-columns: 1fr;
+  }
+}
+
 .field {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
+  width: 100%;
   gap: 2px;
 }
 
@@ -177,15 +205,25 @@ button:disabled {
 .cell-input {
   box-sizing: border-box;
   width: 100%;
-  padding: 4px 6px;
+  padding: 5px 8px;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--bg);
   color: inherit;
   font: inherit;
+  line-height: 1.4;
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field select,
+.filter-input,
+.filter-select {
+  height: 30px;
 }
 
 .field textarea {
+  min-height: 88px;
   resize: vertical;
 }
 

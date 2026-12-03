@@ -13,24 +13,26 @@ type SelectableTableProps = {
 export function SelectableTable({ selection, headers, bulkActionLabel, onBulkAction, children }: SelectableTableProps) {
   return (
     <div className="stack table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th className="select">
-              <input
-                type="checkbox"
-                aria-label={i18n.t('options.selectAll')}
-                checked={selection.allSelected}
-                onChange={(event) => selection.setAllSelected(event.target.checked)}
-              />
-            </th>
-            {headers.map(({ key, label }) => (
-              <th key={key}>{label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th className="select">
+                <input
+                  type="checkbox"
+                  aria-label={i18n.t('options.selectAll')}
+                  checked={selection.allSelected}
+                  onChange={(event) => selection.setAllSelected(event.target.checked)}
+                />
+              </th>
+              {headers.map(({ key, label }) => (
+                <th key={key}>{label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>{children}</tbody>
+        </table>
+      </div>
       <button type="button" disabled={selection.selectedIds.length === 0} onClick={() => onBulkAction(selection.selectedIds)}>
         {bulkActionLabel(selection.selectedIds.length)}
       </button>

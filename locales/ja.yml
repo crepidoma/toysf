@@ -37,10 +37,13 @@ common:
     fieldSfid: Salesforce ID
     fieldSfidPlaceholder: 005000000000001AAA
     fieldTarget: 置換後のテキスト
+    fieldTargetPlaceholder: "@{山田 太郎}さん\n本日の作業報告です。"
     fieldFormat: フォーマット
     fieldOffset: 日数オフセット
     add: 追加
+    addMention: メンションを追加
     added: ルールを追加しました。
+    addedMention: メンションを追加しました。
     errorEmptyField: 必須項目をすべて入力してください。
     errorInvalidHost: 正しい Salesforce のホスト名 (*.lightning.force.com または *.my.salesforce.com) を入力してください。
     errorInvalidSfid: 15 桁または 18 桁の英数字の Salesforce ID を入力してください。
@@ -63,7 +66,9 @@ popup:
   allowRemove: この画面への適用をやめる
   denyAdd: この画面を除外する
   denyRemove: この画面の除外をやめる
-  replacerAddSummary: この組織のメンションを追加する
+  mentionRegisterHeading: Chatter メンションを登録
+  mentionRegisterHint: 開いている画面から自動入力しました。必要に応じて置換する文字を変更してください。
+  mentionAddManualSummary: メンションを手動で追加する
   openOptions: 設定を開く
 options:
   title: SF Toys 設定

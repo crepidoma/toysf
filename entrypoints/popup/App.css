@@ -58,3 +58,7 @@ summary {
   cursor: pointer;
   color: var(--accent);
 }
+
+details[open] summary {
+  margin-bottom: 8px;
+}

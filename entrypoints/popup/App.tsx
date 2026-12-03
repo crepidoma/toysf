@@ -129,7 +129,7 @@ function QuickMentionForm({ initialDraft, rules }: QuickMentionFormProps) {
     }
     const next: ReplacementRule = { id: crypto.randomUUID(), ...result.value };
     await vault.chatterReplacer.setValue([...rules, next]);
-    setStatus({ kind: 'done', message: i18n.t('common.replacer.added') });
+    setStatus({ kind: 'done', message: i18n.t('common.replacer.addedMention') });
   };
 
   return (
@@ -170,7 +170,7 @@ function QuickMentionForm({ initialDraft, rules }: QuickMentionFormProps) {
         />
       </label>
       <button type="submit" className="primary">
-        {i18n.t('common.replacer.add')}
+        {i18n.t('common.replacer.addMention')}
       </button>
       {status !== undefined && (
         <p className={status.kind === 'error' ? 'error' : undefined} role={status.kind === 'error' ? 'alert' : 'status'}>
@@ -226,12 +226,15 @@ function App() {
 
       {modules.chatterReplacer && originPattern !== undefined && (
         <section className="module-card stack">
-          <h2>{i18n.t('common.replacerHeading')}</h2>
+          <h2>{i18n.t('popup.mentionRegisterHeading')}</h2>
           {mentionCandidate !== undefined ? (
-            <QuickMentionForm initialDraft={mentionCandidate} rules={rules} />
+            <>
+              <p className="hint">{i18n.t('popup.mentionRegisterHint')}</p>
+              <QuickMentionForm initialDraft={mentionCandidate} rules={rules} />
+            </>
           ) : (
             <details>
-              <summary>{i18n.t('popup.replacerAddSummary')}</summary>
+              <summary>{i18n.t('popup.mentionAddManualSummary')}</summary>
               <QuickMentionForm initialDraft={{ type: 'mention', host, source: '', name: '', sfid: '' }} rules={rules} />
             </details>
           )}

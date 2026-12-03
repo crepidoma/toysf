@@ -37,10 +37,13 @@ common:
     fieldSfid: Salesforce ID
     fieldSfidPlaceholder: 005000000000001AAA
     fieldTarget: Replacement text
+    fieldTargetPlaceholder: "Hi @{Alice Smith},\nToday's update:"
     fieldFormat: Format
     fieldOffset: Day offset
     add: Add
+    addMention: Add mention
     added: Added the rule.
+    addedMention: Added the mention.
     errorEmptyField: Fill in all required fields.
     errorInvalidHost: Enter a valid Salesforce host (*.lightning.force.com or *.my.salesforce.com).
     errorInvalidSfid: Enter a 15- or 18-character alphanumeric Salesforce ID.
@@ -63,7 +66,9 @@ popup:
   allowRemove: Stop applying to this page
   denyAdd: Exclude this page
   denyRemove: Stop excluding this page
-  replacerAddSummary: Add a mention for this org
+  mentionRegisterHeading: Register Chatter mention
+  mentionRegisterHint: Pre-filled from the open page. Edit the keyword if needed.
+  mentionAddManualSummary: Add a mention manually
   openOptions: Open settings
 options:
   title: SF Toys Settings
