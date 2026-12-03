@@ -43,7 +43,6 @@ common:
     fieldOffset: 日数オフセット
     add: 追加
     addMention: メンションを追加
-    added: ルールを追加しました。
     addedMention: メンションを追加しました。
     errorEmptyField: 必須項目をすべて入力してください。
     errorInvalidHost: 正しい Salesforce のホスト名 (*.lightning.force.com または *.my.salesforce.com) を入力してください。
@@ -58,8 +57,6 @@ popup:
   enableOrgDenied: 権限が許可されなかったため、有効にできませんでした。
   orgEnabled: 有効にしました。ページを再読み込みすると反映されます。
   reload: 再読み込み
-  moduleDisabled: Chatter 表示改善は無効になっています。
-  enableModule: 有効にする
   pageInScope: この画面は適用対象です。
   pageOutOfScope: この画面は対象外です。
   notRecordPage: レコードページではないため、この画面は登録できません。

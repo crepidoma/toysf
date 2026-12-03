@@ -43,7 +43,6 @@ common:
     fieldOffset: Day offset
     add: Add
     addMention: Add mention
-    added: Added the rule.
     addedMention: Added the mention.
     errorEmptyField: Fill in all required fields.
     errorInvalidHost: Enter a valid Salesforce host (*.lightning.force.com or *.my.salesforce.com).
@@ -58,8 +57,6 @@ popup:
   enableOrgDenied: The permission was not granted, so the org was not enabled.
   orgEnabled: Enabled. Reload the page to apply the changes.
   reload: Reload
-  moduleDisabled: Chatter readability is turned off.
-  enableModule: Turn on
   pageInScope: Active on this page.
   pageOutOfScope: Not active on this page.
   notRecordPage: This page is not a record page, so it cannot be registered.

@@ -17,27 +17,14 @@ export const DEFAULT_CHATTER_TWEAKS: ChatterTweaks = {
   hideSidebar: true,
 };
 
-type LegacyModules = Partial<ModulesState> & { chatterMentions?: boolean };
-
 export const vault = {
   modules: storage.defineItem<ModulesState>('local:modules', {
     fallback: DEFAULT_MODULES,
-    version: 3,
-    migrations: {
-      2: (prev: LegacyModules) => ({ ...DEFAULT_MODULES, ...prev }),
-      3: (prev: LegacyModules) => ({
-        chatterTweaks: prev.chatterTweaks ?? DEFAULT_MODULES.chatterTweaks,
-        chatterReplacer: prev.chatterReplacer ?? prev.chatterMentions ?? DEFAULT_MODULES.chatterReplacer,
-        queryLogin: prev.queryLogin ?? DEFAULT_MODULES.queryLogin,
-      }),
-    },
+    version: 1,
   }),
   chatterTweaks: storage.defineItem<ChatterTweaks>('local:chatterTweaks', {
     fallback: DEFAULT_CHATTER_TWEAKS,
-    version: 2,
-    migrations: {
-      2: (prev: Partial<ChatterTweaks>) => ({ ...DEFAULT_CHATTER_TWEAKS, ...prev }),
-    },
+    version: 1,
   }),
   pageScope: storage.defineItem<PageScope>('local:pageScope', {
     fallback: { mode: 'allow', entries: [] },

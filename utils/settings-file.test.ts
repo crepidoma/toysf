@@ -75,7 +75,11 @@ describe('parseSettings', () => {
   });
 
   it('モジュールのオン、オフが真偽値でなければ読み込まない', () => {
-    assert.deepEqual(parseSettings(fileWith({ modules: { chatterTweaks: 'yes' } })), { ok: false, error: 'invalid' });
+    assert.deepEqual(parseSettings(fileWith({ modules: { chatterTweaks: 'yes', chatterReplacer: true, queryLogin: false } })), {
+      ok: false,
+      error: 'invalid',
+    });
+    assert.deepEqual(parseSettings(fileWith({ modules: { chatterTweaks: true } })), { ok: false, error: 'invalid' });
     assert.deepEqual(parseSettings(fileWith({ modules: undefined })), { ok: false, error: 'invalid' });
   });
 
@@ -85,6 +89,10 @@ describe('parseSettings', () => {
       error: 'invalid',
     });
     assert.deepEqual(parseSettings(fileWith({ chatterTweaks: { autoExpand: true, expandComments: 'yes', hideSidebar: true } })), {
+      ok: false,
+      error: 'invalid',
+    });
+    assert.deepEqual(parseSettings(fileWith({ chatterTweaks: { autoExpand: true, hideSidebar: true } })), {
       ok: false,
       error: 'invalid',
     });
@@ -151,7 +159,7 @@ describe('parseSettings', () => {
     assert.deepEqual(result.ok && result.settings.chatterReplacer.map((item) => item.id), ['1', '3']);
   });
 
-  it('旧形式 (chatterMentions / Readable Chatter v1) の設定ファイルも読み込める', () => {
+  it('Readable Chatter v1 の設定ファイルも読み込める', () => {
     const legacyReadable = JSON.stringify({
       format: 'readable-chatter-settings',
       version: 1,
@@ -165,26 +173,6 @@ describe('parseSettings', () => {
         chatterTweaks: { autoExpand: false, expandComments: true, hideSidebar: true },
         pageScope: settings.pageScope,
         chatterReplacer: [],
-      },
-    });
-
-    const legacyMentions = JSON.stringify({
-      format: 'sf-toys-settings',
-      version: 1,
-      modules: { chatterTweaks: true, chatterMentions: false, queryLogin: false },
-      chatterTweaks: settings.chatterTweaks,
-      pageScope: settings.pageScope,
-      chatterMentions: [{ id: 'm1', host: 'example.lightning.force.com', key: '@{A}', name: 'Alice', sfid: '005000000000001AAA' }],
-    });
-    assert.deepEqual(parseSettings(legacyMentions), {
-      ok: true,
-      settings: {
-        modules: { chatterTweaks: true, chatterReplacer: false, queryLogin: false },
-        chatterTweaks: settings.chatterTweaks,
-        pageScope: settings.pageScope,
-        chatterReplacer: [
-          { id: 'm1', type: 'mention', host: 'example.lightning.force.com', source: '@{A}', name: 'Alice', sfid: '005000000000001AAA' },
-        ],
       },
     });
   });

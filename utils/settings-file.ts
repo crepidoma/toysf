@@ -70,34 +70,37 @@ export function serializeSettings({ modules, chatterTweaks, pageScope, chatterRe
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 function parseModules(value: unknown): ModulesState | undefined {
-  if (!isObject(value) || typeof value.chatterTweaks !== 'boolean') {
-    return undefined;
-  }
-  const replacerFlag = value.chatterReplacer ?? value.chatterMentions;
-  if (replacerFlag !== undefined && typeof replacerFlag !== 'boolean') {
-    return undefined;
-  }
-  if (value.queryLogin !== undefined && typeof value.queryLogin !== 'boolean') {
+  if (
+    !isObject(value) ||
+    typeof value.chatterTweaks !== 'boolean' ||
+    typeof value.chatterReplacer !== 'boolean' ||
+    typeof value.queryLogin !== 'boolean'
+  ) {
     return undefined;
   }
   return {
     chatterTweaks: value.chatterTweaks,
-    chatterReplacer: replacerFlag ?? DEFAULT_MODULES.chatterReplacer,
-    queryLogin: value.queryLogin ?? DEFAULT_MODULES.queryLogin,
+    chatterReplacer: value.chatterReplacer,
+    queryLogin: value.queryLogin,
   };
 }
 
-function parseTweaks(value: unknown): ChatterTweaks | undefined {
+function parseTweaks(value: unknown, allowMissingExpandComments: boolean): ChatterTweaks | undefined {
   if (!isObject(value) || typeof value.autoExpand !== 'boolean' || typeof value.hideSidebar !== 'boolean') {
     return undefined;
   }
-  // 旧設定ファイル (Readable Chatter v1 等) には expandComments がないため、未指定なら既定値 (true) にする。
-  if (value.expandComments !== undefined && typeof value.expandComments !== 'boolean') {
+  if (value.expandComments === undefined) {
+    if (!allowMissingExpandComments) {
+      return undefined;
+    }
+    return { autoExpand: value.autoExpand, expandComments: true, hideSidebar: value.hideSidebar };
+  }
+  if (typeof value.expandComments !== 'boolean') {
     return undefined;
   }
   return {
     autoExpand: value.autoExpand,
-    expandComments: value.expandComments ?? true,
+    expandComments: value.expandComments,
     hideSidebar: value.hideSidebar,
   };
 }
@@ -210,35 +213,13 @@ function parseRule(value: unknown): ReplacementRule | undefined {
   return undefined;
 }
 
-function parseLegacyMention(value: unknown): ReplacementRule | undefined {
-  if (!isObject(value)) {
+function parseRules(value: unknown): ReplacementRule[] | undefined {
+  if (!Array.isArray(value)) {
     return undefined;
   }
-  const { id, host, key, name, sfid } = value;
-  if (
-    typeof host !== 'string' ||
-    typeof key !== 'string' ||
-    typeof name !== 'string' ||
-    typeof sfid !== 'string' ||
-    (id !== undefined && typeof id !== 'string')
-  ) {
-    return undefined;
-  }
-  return parseRule({ id, type: 'mention', host, source: key, name, sfid });
-}
-
-function parseRules(rawReplacer: unknown, rawLegacyMentions: unknown): ReplacementRule[] | undefined {
-  const sourceArray = rawReplacer !== undefined ? rawReplacer : rawLegacyMentions;
-  if (sourceArray === undefined) {
-    return [];
-  }
-  if (!Array.isArray(sourceArray)) {
-    return undefined;
-  }
-  const parseItem = rawReplacer !== undefined ? parseRule : parseLegacyMention;
   const rules: ReplacementRule[] = [];
-  for (const item of sourceArray) {
-    const rule = parseItem(item);
+  for (const item of value) {
+    const rule = parseRule(item);
     if (rule === undefined) {
       return undefined;
     }
@@ -271,9 +252,10 @@ export function parseSettings(text: string): SettingsParseResult {
   }
 
   const modules = isLegacy ? { ...DEFAULT_MODULES } : parseModules(data.modules);
-  const chatterTweaks = parseTweaks(data.chatterTweaks);
+  // Readable Chatter v1 の設定ファイルには expandComments がないため、既定値 (true) で補う。
+  const chatterTweaks = parseTweaks(data.chatterTweaks, isLegacy);
   const pageScope = parsePageScope(data.pageScope);
-  const chatterReplacer = isLegacy ? [] : parseRules(data.chatterReplacer, data.chatterMentions);
+  const chatterReplacer = isLegacy ? [] : parseRules(data.chatterReplacer);
   if (modules === undefined || chatterTweaks === undefined || pageScope === undefined || chatterReplacer === undefined) {
     return invalid;
   }

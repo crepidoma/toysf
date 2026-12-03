@@ -201,8 +201,7 @@ button:disabled {
 .field select,
 .field textarea,
 .filter-input,
-.filter-select,
-.cell-input {
+.filter-select {
   box-sizing: border-box;
   width: 100%;
   padding: 5px 8px;
