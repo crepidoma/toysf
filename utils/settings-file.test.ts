@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { parseSettings, type Settings, serializeSettings } from './settings-file.ts';
+import { applyImportedSettings, parseSettings, type Settings, serializeSettings } from './settings-file.ts';
 
 const settings: Settings = {
   modules: { chatterTweaks: true, chatterReplacer: true, queryLogin: false },
@@ -43,7 +43,7 @@ const fileWith = (patch: Record<string, unknown>): string => JSON.stringify({ ..
 
 describe('serializeSettings と parseSettings', () => {
   it('エクスポートしたファイルをインポートすると、同じ設定に戻る', () => {
-    assert.deepEqual(parseSettings(serializeSettings(settings)), { ok: true, settings });
+    assert.deepEqual(parseSettings(serializeSettings(settings)), { ok: true, imported: { mode: 'replace', settings } });
   });
 
   it('設定の値にない項目は、ファイルに書き出さない', () => {
@@ -116,11 +116,17 @@ describe('parseSettings', () => {
     });
     assert.deepEqual(parseSettings(file), {
       ok: true,
-      settings: {
-        modules: settings.modules,
-        chatterTweaks: settings.chatterTweaks,
-        pageScope: { mode: 'allow', entries: [{ recordId: '0F9000000000001AAA', label: '0F9000000000001AAA', host: 'example.lightning.force.com' }] },
-        chatterReplacer: settings.chatterReplacer,
+      imported: {
+        mode: 'replace',
+        settings: {
+          modules: settings.modules,
+          chatterTweaks: settings.chatterTweaks,
+          pageScope: {
+            mode: 'allow',
+            entries: [{ recordId: '0F9000000000001AAA', label: '0F9000000000001AAA', host: 'example.lightning.force.com' }],
+          },
+          chatterReplacer: settings.chatterReplacer,
+        },
       },
     });
   });
@@ -133,7 +139,10 @@ describe('parseSettings', () => {
     ];
     const result = parseSettings(fileWith({ pageScope: { mode: 'allow', entries } }));
     assert.equal(result.ok, true);
-    assert.deepEqual(result.ok && result.settings.pageScope.entries.map((entry) => entry.label), ['1 つ目', '別の組織']);
+    assert.deepEqual(result.ok && result.imported.mode === 'replace' && result.imported.settings.pageScope.entries.map((entry) => entry.label), [
+      '1 つ目',
+      '別の組織',
+    ]);
   });
 
   it('置換ルールに不正な項目があれば読み込まず、同一スコープ内の重複キーワードは最初のものだけを残す', () => {
@@ -156,24 +165,63 @@ describe('parseSettings', () => {
     );
     assert.equal(result.ok, true);
     // 特定組織と全組織共通は別スコープとして残る。
-    assert.deepEqual(result.ok && result.settings.chatterReplacer.map((item) => item.id), ['1', '3']);
+    assert.deepEqual(result.ok && result.imported.mode === 'replace' && result.imported.settings.chatterReplacer.map((item) => item.id), ['1', '3']);
   });
 
-  it('Readable Chatter v1 の設定ファイルも読み込める', () => {
+  it('Readable Chatter v1 と Salesforce chatter mentions replacer の設定ファイルを連続でマージできる', () => {
     const legacyReadable = JSON.stringify({
       format: 'readable-chatter-settings',
       version: 1,
       chatterTweaks: { autoExpand: false, hideSidebar: true },
-      pageScope: settings.pageScope,
-    });
-    assert.deepEqual(parseSettings(legacyReadable), {
-      ok: true,
-      settings: {
-        modules: { chatterTweaks: true, chatterReplacer: true, queryLogin: false },
-        chatterTweaks: { autoExpand: false, expandComments: true, hideSidebar: true },
-        pageScope: settings.pageScope,
-        chatterReplacer: [],
+      pageScope: {
+        mode: 'allow',
+        entries: [{ recordId: '0F9000000000009AAA', label: '移行グループ', host: 'example.lightning.force.com' }],
       },
     });
+    const legacyMentions = JSON.stringify({
+      format: 'salesforce-chatter-mentions-replacer-settings',
+      version: 1,
+      mentions: [
+        {
+          id: 'm1',
+          env: 'https://Example.Lightning.Force.com',
+          key: '@{Bob}',
+          name: 'Bob',
+          sfid: '005000000000002AAA',
+        },
+        {
+          id: 'm2',
+          env: 'https://example.lightning.force.com',
+          key: '@{Alice}',
+          name: 'Duplicate Alice',
+          sfid: '005000000000001AAA',
+        },
+      ],
+    });
+
+    const parsedReadable = parseSettings(legacyReadable);
+    assert.equal(parsedReadable.ok, true);
+    assert.equal(parsedReadable.ok && parsedReadable.imported.mode, 'merge');
+
+    const parsedMentions = parseSettings(legacyMentions);
+    assert.equal(parsedMentions.ok, true);
+    assert.equal(parsedMentions.ok && parsedMentions.imported.mode, 'merge');
+
+    // 既存設定へ Readable Chatter → Mentions Replacer の順にマージしても、両方の設定と既存の他設定が維持される。
+    const afterReadable = applyImportedSettings(settings, parsedReadable.ok ? parsedReadable.imported : ({} as never));
+    const afterBoth = applyImportedSettings(afterReadable, parsedMentions.ok ? parsedMentions.imported : ({} as never));
+
+    assert.deepEqual(afterBoth.modules, settings.modules);
+    assert.deepEqual(afterBoth.chatterTweaks, { autoExpand: false, expandComments: true, hideSidebar: true });
+    assert.equal(afterBoth.pageScope.mode, 'allow');
+    assert.deepEqual(
+      afterBoth.pageScope.entries.map((e) => e.recordId),
+      ['0F9000000000001AAA', '0TO000000000001AAA', '0F9000000000009AAA'],
+    );
+    // 既存の @{Alice} は維持され、新規の @{Bob} だけが追加される。
+    assert.deepEqual(
+      afterBoth.chatterReplacer.map((r) => r.source),
+      ['@{Alice}', '@daily', '{{today}}', '@{Bob}'],
+    );
   });
 });

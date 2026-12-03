@@ -1,12 +1,13 @@
 import { formatDateRule, type ReplacementRule } from './chatter-replacer.ts';
-import { DEFAULT_MODULES, type ModulesState } from './modules.ts';
+import type { ModulesState } from './modules.ts';
 import type { PageScope, PageScopeEntry } from './page-scope.ts';
-import { isChatterHost, isLightningHost, isRecordId, isSameRecordId } from './record-url.ts';
+import { isChatterHost, isLightningHost, isRecordId, isSameRecordId, normalizeChatterHost } from './record-url.ts';
 import type { ChatterTweaks } from './vault.ts';
 
 // 設定のファイルであることを示す値と、ファイルの形式のバージョン。形式を変えたら VERSION を上げ、古い形式も読めるようにする。
 const FORMAT = 'sf-toys-settings';
 const LEGACY_READABLE_CHATTER_FORMAT = 'readable-chatter-settings';
+const LEGACY_MENTIONS_REPLACER_FORMAT = 'salesforce-chatter-mentions-replacer-settings';
 const VERSION = 1;
 
 /** エクスポートするときのファイル名。 */
@@ -21,12 +22,31 @@ export type Settings = {
 };
 
 /**
+ * インポート用に読み込んだ設定。
+ * - `replace`: SF Toys の設定ファイル。現在の設定をすべて置き換える
+ * - `merge`: 旧製品 (Readable Chatter / Salesforce chatter mentions replacer) の設定ファイル。既存の設定を維持しつつ対象項目を統合する
+ */
+export type ImportedSettings =
+  | { mode: 'replace'; settings: Settings }
+  | {
+      mode: 'merge';
+      source: 'readable-chatter';
+      chatterTweaks: Pick<ChatterTweaks, 'autoExpand' | 'hideSidebar'>;
+      pageScope: PageScope;
+    }
+  | {
+      mode: 'merge';
+      source: 'mentions-replacer';
+      chatterReplacer: ReplacementRule[];
+    };
+
+/**
  * - `invalid`: 設定のファイルではないか、内容が正しくない
  * - `unsupportedVersion`: この拡張機能より新しいバージョンでエクスポートしたファイル
  */
 export type SettingsParseError = 'invalid' | 'unsupportedVersion';
 
-export type SettingsParseResult = { ok: true; settings: Settings } | { ok: false; error: SettingsParseError };
+export type SettingsParseResult = { ok: true; imported: ImportedSettings } | { ok: false; error: SettingsParseError };
 
 function serializeRule(rule: ReplacementRule): ReplacementRule {
   switch (rule.type) {
@@ -230,6 +250,40 @@ function parseRules(value: unknown): ReplacementRule[] | undefined {
   return rules;
 }
 
+function parseLegacyMentionsReplacer(value: unknown): ReplacementRule[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  const rules: ReplacementRule[] = [];
+  for (const item of value) {
+    if (!isObject(item)) {
+      return undefined;
+    }
+    const { id, env, key, name, sfid } = item;
+    if (
+      typeof env !== 'string' ||
+      typeof key !== 'string' ||
+      typeof name !== 'string' ||
+      typeof sfid !== 'string' ||
+      (id !== undefined && typeof id !== 'string')
+    ) {
+      return undefined;
+    }
+    const host = normalizeChatterHost(env);
+    if (host === undefined) {
+      return undefined;
+    }
+    const rule = parseRule({ id, type: 'mention', host, source: key, name, sfid });
+    if (rule === undefined) {
+      return undefined;
+    }
+    if (!rules.some((other) => (other.host ?? '') === (rule.host ?? '') && other.source === rule.source)) {
+      rules.push(rule);
+    }
+  }
+  return rules;
+}
+
 /** インポートするファイルの内容 (JSON) を読み、設定として正しいかを検査する。 */
 export function parseSettings(text: string): SettingsParseResult {
   const invalid = { ok: false, error: 'invalid' } as const;
@@ -243,21 +297,91 @@ export function parseSettings(text: string): SettingsParseResult {
     return invalid;
   }
 
-  const isLegacy = data.format === LEGACY_READABLE_CHATTER_FORMAT;
-  if (data.format !== FORMAT && !isLegacy) {
+  const isReadableChatter = data.format === LEGACY_READABLE_CHATTER_FORMAT;
+  const isMentionsReplacer = data.format === LEGACY_MENTIONS_REPLACER_FORMAT;
+  if (data.format !== FORMAT && !isReadableChatter && !isMentionsReplacer) {
     return invalid;
   }
   if (data.version > VERSION) {
     return { ok: false, error: 'unsupportedVersion' };
   }
 
-  const modules = isLegacy ? { ...DEFAULT_MODULES } : parseModules(data.modules);
-  // Readable Chatter v1 の設定ファイルには expandComments がないため、既定値 (true) で補う。
-  const chatterTweaks = parseTweaks(data.chatterTweaks, isLegacy);
+  if (isReadableChatter) {
+    const chatterTweaks = parseTweaks(data.chatterTweaks, true);
+    const pageScope = parsePageScope(data.pageScope);
+    if (chatterTweaks === undefined || pageScope === undefined) {
+      return invalid;
+    }
+    return {
+      ok: true,
+      imported: {
+        mode: 'merge',
+        source: 'readable-chatter',
+        chatterTweaks: { autoExpand: chatterTweaks.autoExpand, hideSidebar: chatterTweaks.hideSidebar },
+        pageScope,
+      },
+    };
+  }
+
+  if (isMentionsReplacer) {
+    const chatterReplacer = parseLegacyMentionsReplacer(data.mentions);
+    if (chatterReplacer === undefined) {
+      return invalid;
+    }
+    return {
+      ok: true,
+      imported: {
+        mode: 'merge',
+        source: 'mentions-replacer',
+        chatterReplacer,
+      },
+    };
+  }
+
+  const modules = parseModules(data.modules);
+  const chatterTweaks = parseTweaks(data.chatterTweaks, false);
   const pageScope = parsePageScope(data.pageScope);
-  const chatterReplacer = isLegacy ? [] : parseRules(data.chatterReplacer);
+  const chatterReplacer = parseRules(data.chatterReplacer);
   if (modules === undefined || chatterTweaks === undefined || pageScope === undefined || chatterReplacer === undefined) {
     return invalid;
   }
-  return { ok: true, settings: { modules, chatterTweaks, pageScope, chatterReplacer } };
+  return { ok: true, imported: { mode: 'replace', settings: { modules, chatterTweaks, pageScope, chatterReplacer } } };
+}
+
+/** 現在の設定へインポート結果を反映した新しい設定を作る。 */
+export function applyImportedSettings(current: Settings, imported: ImportedSettings): Settings {
+  if (imported.mode === 'replace') {
+    return imported.settings;
+  }
+  if (imported.source === 'readable-chatter') {
+    const entries = [...current.pageScope.entries];
+    for (const entry of imported.pageScope.entries) {
+      if (!entries.some((other) => other.host === entry.host && isSameRecordId(other.recordId, entry.recordId))) {
+        entries.push(entry);
+      }
+    }
+    return {
+      ...current,
+      chatterTweaks: {
+        ...current.chatterTweaks,
+        autoExpand: imported.chatterTweaks.autoExpand,
+        hideSidebar: imported.chatterTweaks.hideSidebar,
+      },
+      pageScope: {
+        mode: imported.pageScope.mode,
+        entries,
+      },
+    };
+  }
+
+  const rules = [...current.chatterReplacer];
+  for (const rule of imported.chatterReplacer) {
+    if (!rules.some((other) => (other.host ?? '') === (rule.host ?? '') && other.source === rule.source)) {
+      rules.push(rule);
+    }
+  }
+  return {
+    ...current,
+    chatterReplacer: rules,
+  };
 }

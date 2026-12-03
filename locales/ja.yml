@@ -128,9 +128,12 @@ options:
   exportSettings: エクスポート
   importSettings: インポート
   importConfirm: 「$1」の設定をインポートしますか。今の設定は、ファイルの設定 (登録した画面 $2 件、置換ルール $3 件) に置き換わります。
+  importMergeReadableConfirm: 「$1」の Readable Chatter 設定 (登録した画面 $2 件) を現在の設定に統合しますか。ほかのモジュールの設定は維持されます。
+  importMergeMentionsConfirm: 「$1」のメンション設定 ($2 件) を現在の設定に統合しますか。既存の設定やルールは維持されます。
   importApply: 設定を置き換える
+  importMergeApply: 設定を統合する
   importCancel: キャンセル
   importDone: 設定をインポートしました。
-  importInvalid: 設定のファイルとして読み込めませんでした。SF Toys (または Readable Chatter) からエクスポートしたファイルを選んでください。
+  importInvalid: 設定のファイルとして読み込めませんでした。SF Toys からエクスポートしたファイルを選んでください。
   importUnsupportedVersion: このバージョンの SF Toys では読み込めない設定のファイルです。拡張機能を更新してから、もう一度試してください。
   importFailed: 設定をインポートできませんでした。もう一度試してください。

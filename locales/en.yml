@@ -128,9 +128,12 @@ options:
   exportSettings: Export
   importSettings: Import
   importConfirm: Import the settings from "$1"? The current settings will be replaced with the settings in the file ($2 registered pages, $3 replacement rules).
+  importMergeReadableConfirm: Merge Readable Chatter settings from "$1" ($2 registered pages)? Existing settings for other modules will be preserved.
+  importMergeMentionsConfirm: Merge mention rules from "$1" ($2 mentions)? Existing settings and rules will be preserved.
   importApply: Replace settings
+  importMergeApply: Merge settings
   importCancel: Cancel
   importDone: Imported the settings.
-  importInvalid: The file could not be read as settings. Choose a file exported from SF Toys (or Readable Chatter).
+  importInvalid: The file could not be read as settings. Choose a file exported from SF Toys.
   importUnsupportedVersion: This settings file was exported from a newer version of SF Toys. Update the extension and try again.
   importFailed: Failed to import the settings. Try again.

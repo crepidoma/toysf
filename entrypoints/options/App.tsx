@@ -209,7 +209,7 @@ function SettingsTransfer({
   rules: ReplacementRule[];
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<{ fileName: string; settings: Settings }>();
+  const [pending, setPending] = useState<{ fileName: string; imported: ImportedSettings }>();
   const [status, setStatus] = useState<TransferStatus>();
 
   const exportSettings = () => {
@@ -242,23 +242,38 @@ function SettingsTransfer({
       setStatus({ kind: 'error', message });
       return;
     }
-    setPending({ fileName: file.name, settings: result.settings });
+    setPending({ fileName: file.name, imported: result.imported });
   };
 
-  const importSettings = async (settings: Settings) => {
+  const importSettings = async (imported: ImportedSettings) => {
     setPending(undefined);
+    const next = applyImportedSettings({ modules, chatterTweaks: tweaks, pageScope: scope, chatterReplacer: rules }, imported);
     try {
       await Promise.all([
-        vault.modules.setValue(settings.modules),
-        vault.chatterTweaks.setValue(settings.chatterTweaks),
-        vault.pageScope.setValue(settings.pageScope),
-        vault.chatterReplacer.setValue(settings.chatterReplacer),
+        vault.modules.setValue(next.modules),
+        vault.chatterTweaks.setValue(next.chatterTweaks),
+        vault.pageScope.setValue(next.pageScope),
+        vault.chatterReplacer.setValue(next.chatterReplacer),
       ]);
       setStatus({ kind: 'done', message: i18n.t('options.importDone') });
     } catch (error) {
       console.error('Failed to save the imported settings.', error);
       setStatus({ kind: 'error', message: i18n.t('options.importFailed') });
     }
+  };
+
+  const pendingConfirmMessage = (item: { fileName: string; imported: ImportedSettings }): string => {
+    if (item.imported.mode === 'replace') {
+      return i18n.t('options.importConfirm', [
+        item.fileName,
+        String(item.imported.settings.pageScope.entries.length),
+        String(item.imported.settings.chatterReplacer.length),
+      ]);
+    }
+    if (item.imported.source === 'readable-chatter') {
+      return i18n.t('options.importMergeReadableConfirm', [item.fileName, String(item.imported.pageScope.entries.length)]);
+    }
+    return i18n.t('options.importMergeMentionsConfirm', [item.fileName, String(item.imported.chatterReplacer.length)]);
   };
 
   return (
@@ -287,16 +302,10 @@ function SettingsTransfer({
       </div>
       {pending !== undefined && (
         <div className="notice stack">
-          <p>
-            {i18n.t('options.importConfirm', [
-              pending.fileName,
-              String(pending.settings.pageScope.entries.length),
-              String(pending.settings.chatterReplacer.length),
-            ])}
-          </p>
+          <p>{pendingConfirmMessage(pending)}</p>
           <div className="check">
-            <button type="button" className="primary" onClick={() => void importSettings(pending.settings)}>
-              {i18n.t('options.importApply')}
+            <button type="button" className="primary" onClick={() => void importSettings(pending.imported)}>
+              {i18n.t(pending.imported.mode === 'replace' ? 'options.importApply' : 'options.importMergeApply')}
             </button>
             <button type="button" onClick={() => setPending(undefined)}>
               {i18n.t('options.importCancel')}
