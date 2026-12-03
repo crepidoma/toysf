@@ -62,7 +62,7 @@ content script はすべて `registration: 'runtime'` で、マニフェスト�
 - カスタムオブジェクトなどのレコードページでは、フィードが右側の列の「Chatter」タブにあることがある。フィードはタブを開くまで DOM にない。
 - 「投稿を展開」は `a.cuf-more`。省略していない投稿とコメントのリンクには `.hidden` が付く。全文はクリックするまで DOM にないので、CSS だけでは展開できない。
 - 「コメントをさらに表示」は `.cuf-showMoreComments` 内の LWC ボタン (`button`)。クリックするとサーバーから追加コメントが読み込まれ、完了後に非同期でコメント内の `a.cuf-entityLink` へ `focus()` を呼んでスクロールする。そのため自動クリック後は一定時間 `<html>` に属性を付けて main world で `a.cuf-entityLink` への `focus()` を抑止している。
-- Chatter は「投稿を展開」のクリックを処理する中で、投稿の本文(`.cuf-body`)に同期的に `focus()` を 1 回呼び、その位置までスクロールする。そのため main world で `focus()` を置き換え、自動展開中(`<html>` に属性が付いている間)は本文への `focus()` を呼ばないようにしている。
+- Chatter は「投稿を展開」やコメントの「さらに表示」のクリックを処理する中で、本文 (`.cuf-body` または `.cuf-feedBodyText`) に同期的に `focus()` を 1 回呼び、その位置までスクロールする。そのため main world で `focus()` を置き換え、自動展開中 (`<html>` に属性が付いている間) は本文への `focus()` を呼ばないようにしている。
 - Lightning は LWC の synthetic shadow で DOM の API を書き換えている。ページの JavaScript(main world)から `querySelector` で探すと、shadow の中の要素が見つからないことがある。content script(isolated world)からは通常どおり探せる。
 - Lightning のタブのタイトルは「<レコード名> | <オブジェクト名> | Salesforce」の形。グループの画面だけは「<レコード名> | Salesforce」になる。
 - Chatter のリッチテキスト入力欄 (`.ql-editor.slds-rich-text-area__content`) は Quill で構成されており、`<p>` 内の `<br>` は正規化で除去される。複数行の定型文を展開するときは親ブロック (`<p>` や `<li>`) を分割し、空行は `<p><br></p>` にする。
