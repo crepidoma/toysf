@@ -1,4 +1,6 @@
 const EDITOR_CLASSES = ['ql-editor', 'slds-rich-text-area__content'] as const;
+const LINE_BREAK_MARKER_ATTR = 'data-sf-toys-line-break';
+const BLOCK_TAGS = new Set(['P', 'LI', 'DIV', 'BLOCKQUOTE']);
 
 function isChatterEditor(target: EventTarget | null): target is HTMLElement {
   if (!(target instanceof HTMLElement)) {
@@ -35,6 +37,56 @@ function createMentionSpan(mention: MentionRule): HTMLSpanElement {
   return span;
 }
 
+function findEnclosingBlock(node: Node, editor: HTMLElement): HTMLElement | undefined {
+  let current: Node | null = node.parentNode;
+  while (current !== null && current !== editor) {
+    if (current instanceof HTMLElement && BLOCK_TAGS.has(current.tagName)) {
+      return current;
+    }
+    current = current.parentNode;
+  }
+  return undefined;
+}
+
+function ensureNonEmptyBlock(block: HTMLElement): void {
+  const hasVisibleContent = (block.textContent ?? '').length > 0 || block.querySelector('br, img, span.ql-chatter-mention') !== null;
+  if (!hasVisibleContent) {
+    block.replaceChildren(document.createElement('br'));
+  }
+}
+
+/**
+ * Quill エディタは <p> 内の <br> を正規化で除去するため、
+ * 定型文の改行マーカーごとに親ブロック (<p> や <li>) を分割し、空行は <p><br></p> にする。
+ */
+function splitLineBreakMarkers(editor: HTMLElement): void {
+  let marker = editor.querySelector<HTMLBRElement>(`br[${LINE_BREAK_MARKER_ATTR}]`);
+  while (marker !== null) {
+    const block = findEnclosingBlock(marker, editor);
+    if (block === undefined) {
+      marker.removeAttribute(LINE_BREAK_MARKER_ATTR);
+      marker = editor.querySelector<HTMLBRElement>(`br[${LINE_BREAK_MARKER_ATTR}]`);
+      continue;
+    }
+
+    const range = document.createRange();
+    range.setStartAfter(marker);
+    range.setEnd(block, block.childNodes.length);
+    const trailing = range.extractContents();
+    marker.remove();
+
+    const nextBlock = block.cloneNode(false) as HTMLElement;
+    nextBlock.removeAttribute('id');
+    nextBlock.append(trailing);
+
+    ensureNonEmptyBlock(block);
+    ensureNonEmptyBlock(nextBlock);
+    block.after(nextBlock);
+
+    marker = editor.querySelector<HTMLBRElement>(`br[${LINE_BREAK_MARKER_ATTR}]`);
+  }
+}
+
 export default defineContentScript({
   matches: ['https://*.lightning.force.com/*', 'https://*.my.salesforce.com/*'],
   // 利用者が許可した組織にだけ登録するため、マニフェストには書かずに background で登録する。
@@ -68,7 +120,9 @@ export default defineContentScript({
             if (segment.kind === 'mention') {
               fragment.append(createMentionSpan(segment.mention));
             } else if (segment.kind === 'br') {
-              fragment.append(document.createElement('br'));
+              const br = document.createElement('br');
+              br.setAttribute(LINE_BREAK_MARKER_ATTR, '');
+              fragment.append(br);
             } else {
               fragment.append(document.createTextNode(segment.value));
             }
@@ -83,8 +137,9 @@ export default defineContentScript({
         return;
       }
       const context: ReplacementContext = { now: new Date(), locale };
-      // 1 パス目で定型文を展開し、2 パス目でその中に含まれるメンションや日時を展開する。
+      // 1 パス目で定型文を展開して改行をブロック分割し、2 パス目でその中に含まれるメンションや日時を展開する。
       replaceInElement(editor, resolved.staticRules, context);
+      splitLineBreakMarkers(editor);
       replaceInElement(editor, resolved.leafRules, context);
     };
 

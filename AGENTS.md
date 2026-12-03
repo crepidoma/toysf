@@ -64,6 +64,7 @@ content script はすべて `registration: 'runtime'` で、マニフェスト�
 - Chatter は「投稿を展開」のクリックを処理する中で、投稿の本文(`.cuf-body`)に同期的に `focus()` を 1 回呼び、その位置までスクロールする。そのため main world で `focus()` を置き換え、自動展開中(`<html>` に属性が付いている間)は本文への `focus()` を呼ばないようにしている。
 - Lightning は LWC の synthetic shadow で DOM の API を書き換えている。ページの JavaScript(main world)から `querySelector` で探すと、shadow の中の要素が見つからないことがある。content script(isolated world)からは通常どおり探せる。
 - Lightning のタブのタイトルは「<レコード名> | <オブジェクト名> | Salesforce」の形。グループの画面だけは「<レコード名> | Salesforce」になる。
+- Chatter のリッチテキスト入力欄 (`.ql-editor.slds-rich-text-area__content`) は Quill で構成されており、`<p>` 内の `<br>` は正規化で除去される。複数行の定型文を展開するときは親ブロック (`<p>` や `<li>`) を分割し、空行は `<p><br></p>` にする。
 
 ## テスト
 
