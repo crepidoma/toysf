@@ -1,4 +1,4 @@
-import type { MentionEntry } from './chatter-mentions.ts';
+import { formatDateRule, type ReplacementRule } from './chatter-replacer.ts';
 import { DEFAULT_MODULES, type ModulesState } from './modules.ts';
 import type { PageScope, PageScopeEntry } from './page-scope.ts';
 import { isChatterHost, isLightningHost, isRecordId, isSameRecordId } from './record-url.ts';
@@ -17,7 +17,7 @@ export type Settings = {
   modules: ModulesState;
   chatterTweaks: ChatterTweaks;
   pageScope: PageScope;
-  chatterMentions: MentionEntry[];
+  chatterReplacer: ReplacementRule[];
 };
 
 /**
@@ -28,14 +28,29 @@ export type SettingsParseError = 'invalid' | 'unsupportedVersion';
 
 export type SettingsParseResult = { ok: true; settings: Settings } | { ok: false; error: SettingsParseError };
 
-/** 設定を、エクスポートするファイルの内容(JSON)にする。 */
-export function serializeSettings({ modules, chatterTweaks, pageScope, chatterMentions }: Settings): string {
+function serializeRule(rule: ReplacementRule): ReplacementRule {
+  switch (rule.type) {
+    case 'mention':
+      return { id: rule.id, type: 'mention', host: rule.host, source: rule.source, name: rule.name, sfid: rule.sfid };
+    case 'static':
+      return rule.host !== undefined
+        ? { id: rule.id, type: 'static', host: rule.host, source: rule.source, target: rule.target }
+        : { id: rule.id, type: 'static', source: rule.source, target: rule.target };
+    case 'date':
+      return rule.host !== undefined
+        ? { id: rule.id, type: 'date', host: rule.host, source: rule.source, format: rule.format, offset: rule.offset }
+        : { id: rule.id, type: 'date', source: rule.source, format: rule.format, offset: rule.offset };
+  }
+}
+
+/** 設定を、エクスポートするファイルの内容 (JSON) にする。 */
+export function serializeSettings({ modules, chatterTweaks, pageScope, chatterReplacer }: Settings): string {
   const file = {
     format: FORMAT,
     version: VERSION,
     modules: {
       chatterTweaks: modules.chatterTweaks,
-      chatterMentions: modules.chatterMentions,
+      chatterReplacer: modules.chatterReplacer,
       queryLogin: modules.queryLogin,
     },
     chatterTweaks: { autoExpand: chatterTweaks.autoExpand, hideSidebar: chatterTweaks.hideSidebar },
@@ -43,7 +58,7 @@ export function serializeSettings({ modules, chatterTweaks, pageScope, chatterMe
       mode: pageScope.mode,
       entries: pageScope.entries.map(({ recordId, label, host }) => ({ recordId, label, host })),
     },
-    chatterMentions: chatterMentions.map(({ id, host, key, name, sfid }) => ({ id, host, key, name, sfid })),
+    chatterReplacer: chatterReplacer.map(serializeRule),
   };
   return `${JSON.stringify(file, null, 2)}\n`;
 }
@@ -54,8 +69,8 @@ function parseModules(value: unknown): ModulesState | undefined {
   if (!isObject(value) || typeof value.chatterTweaks !== 'boolean') {
     return undefined;
   }
-  // 古い設定ファイルには追加モジュールがないため、未指定なら既定値にする。
-  if (value.chatterMentions !== undefined && typeof value.chatterMentions !== 'boolean') {
+  const replacerFlag = value.chatterReplacer ?? value.chatterMentions;
+  if (replacerFlag !== undefined && typeof replacerFlag !== 'boolean') {
     return undefined;
   }
   if (value.queryLogin !== undefined && typeof value.queryLogin !== 'boolean') {
@@ -63,7 +78,7 @@ function parseModules(value: unknown): ModulesState | undefined {
   }
   return {
     chatterTweaks: value.chatterTweaks,
-    chatterMentions: value.chatterMentions ?? DEFAULT_MODULES.chatterMentions,
+    chatterReplacer: replacerFlag ?? DEFAULT_MODULES.chatterReplacer,
     queryLogin: value.queryLogin ?? DEFAULT_MODULES.queryLogin,
   };
 }
@@ -83,7 +98,7 @@ function parseEntry(value: unknown): PageScopeEntry | undefined {
   if (typeof recordId !== 'string' || !isRecordId(recordId) || typeof label !== 'string' || typeof host !== 'string' || !isLightningHost(host)) {
     return undefined;
   }
-  // 画面の判定では URL のホスト名(小文字)と比べるので、小文字にそろえる。
+  // 画面の判定では URL のホスト名 (小文字) と比べるので、小文字にそろえる。
   return { recordId, label: label || recordId, host: host.toLowerCase() };
 }
 
@@ -109,7 +124,81 @@ function parsePageScope(value: unknown): PageScope | undefined {
   return { mode, entries };
 }
 
-function parseMentionEntry(value: unknown): MentionEntry | undefined {
+function parseOptionalHost(value: unknown): { ok: true; host: string | undefined } | { ok: false } {
+  if (value === undefined) {
+    return { ok: true, host: undefined };
+  }
+  if (typeof value !== 'string') {
+    return { ok: false };
+  }
+  const trimmed = value.trim();
+  if (trimmed === '') {
+    return { ok: true, host: undefined };
+  }
+  if (!isChatterHost(trimmed)) {
+    return { ok: false };
+  }
+  return { ok: true, host: trimmed.toLowerCase() };
+}
+
+function parseRule(value: unknown): ReplacementRule | undefined {
+  if (!isObject(value)) {
+    return undefined;
+  }
+  const { id, host, source, type } = value;
+  if (typeof source !== 'string' || (id !== undefined && typeof id !== 'string')) {
+    return undefined;
+  }
+  const trimmedSource = source.trim();
+  if (trimmedSource === '') {
+    return undefined;
+  }
+  const parsedHost = parseOptionalHost(host);
+  if (!parsedHost.ok) {
+    return undefined;
+  }
+  const resolvedId = id !== undefined && id.trim() !== '' ? id.trim() : crypto.randomUUID();
+
+  if (type === 'mention') {
+    const { name, sfid } = value;
+    if (parsedHost.host === undefined || typeof name !== 'string' || typeof sfid !== 'string') {
+      return undefined;
+    }
+    const trimmedName = name.trim();
+    const trimmedSfid = sfid.trim();
+    if (trimmedName === '' || !isRecordId(trimmedSfid)) {
+      return undefined;
+    }
+    return { id: resolvedId, type: 'mention', host: parsedHost.host, source: trimmedSource, name: trimmedName, sfid: trimmedSfid };
+  }
+
+  if (type === 'static') {
+    const { target } = value;
+    if (typeof target !== 'string' || target === '') {
+      return undefined;
+    }
+    return parsedHost.host !== undefined
+      ? { id: resolvedId, type: 'static', host: parsedHost.host, source: trimmedSource, target }
+      : { id: resolvedId, type: 'static', source: trimmedSource, target };
+  }
+
+  if (type === 'date') {
+    const { format, offset } = value;
+    if (typeof format !== 'string' || format.trim() === '' || typeof offset !== 'number' || !Number.isInteger(offset)) {
+      return undefined;
+    }
+    if (formatDateRule(new Date(), format.trim(), offset, 'en') === undefined) {
+      return undefined;
+    }
+    return parsedHost.host !== undefined
+      ? { id: resolvedId, type: 'date', host: parsedHost.host, source: trimmedSource, format: format.trim(), offset }
+      : { id: resolvedId, type: 'date', source: trimmedSource, format: format.trim(), offset };
+  }
+
+  return undefined;
+}
+
+function parseLegacyMention(value: unknown): ReplacementRule | undefined {
   if (!isObject(value)) {
     return undefined;
   }
@@ -123,44 +212,32 @@ function parseMentionEntry(value: unknown): MentionEntry | undefined {
   ) {
     return undefined;
   }
-  const trimmedHost = host.trim();
-  const trimmedKey = key.trim();
-  const trimmedName = name.trim();
-  const trimmedSfid = sfid.trim();
-  if (!isChatterHost(trimmedHost) || trimmedKey === '' || trimmedName === '' || !isRecordId(trimmedSfid)) {
-    return undefined;
-  }
-  return {
-    id: id !== undefined && id.trim() !== '' ? id.trim() : crypto.randomUUID(),
-    host: trimmedHost.toLowerCase(),
-    key: trimmedKey,
-    name: trimmedName,
-    sfid: trimmedSfid,
-  };
+  return parseRule({ id, type: 'mention', host, source: key, name, sfid });
 }
 
-function parseMentions(value: unknown): MentionEntry[] | undefined {
-  // フェーズ 1 の設定ファイルには chatterMentions がないため、未指定なら空配列にする。
-  if (value === undefined) {
+function parseRules(rawReplacer: unknown, rawLegacyMentions: unknown): ReplacementRule[] | undefined {
+  const sourceArray = rawReplacer !== undefined ? rawReplacer : rawLegacyMentions;
+  if (sourceArray === undefined) {
     return [];
   }
-  if (!Array.isArray(value)) {
+  if (!Array.isArray(sourceArray)) {
     return undefined;
   }
-  const mentions: MentionEntry[] = [];
-  for (const item of value) {
-    const entry = parseMentionEntry(item);
-    if (entry === undefined) {
+  const parseItem = rawReplacer !== undefined ? parseRule : parseLegacyMention;
+  const rules: ReplacementRule[] = [];
+  for (const item of sourceArray) {
+    const rule = parseItem(item);
+    if (rule === undefined) {
       return undefined;
     }
-    if (!mentions.some((other) => other.host === entry.host && other.key === entry.key)) {
-      mentions.push(entry);
+    if (!rules.some((other) => (other.host ?? '') === (rule.host ?? '') && other.source === rule.source)) {
+      rules.push(rule);
     }
   }
-  return mentions;
+  return rules;
 }
 
-/** インポートするファイルの内容(JSON)を読み、設定として正しいかを検査する。 */
+/** インポートするファイルの内容 (JSON) を読み、設定として正しいかを検査する。 */
 export function parseSettings(text: string): SettingsParseResult {
   const invalid = { ok: false, error: 'invalid' } as const;
   let data: unknown;
@@ -184,9 +261,9 @@ export function parseSettings(text: string): SettingsParseResult {
   const modules = isLegacy ? { ...DEFAULT_MODULES } : parseModules(data.modules);
   const chatterTweaks = parseTweaks(data.chatterTweaks);
   const pageScope = parsePageScope(data.pageScope);
-  const chatterMentions = isLegacy ? [] : parseMentions(data.chatterMentions);
-  if (modules === undefined || chatterTweaks === undefined || pageScope === undefined || chatterMentions === undefined) {
+  const chatterReplacer = isLegacy ? [] : parseRules(data.chatterReplacer, data.chatterMentions);
+  if (modules === undefined || chatterTweaks === undefined || pageScope === undefined || chatterReplacer === undefined) {
     return invalid;
   }
-  return { ok: true, settings: { modules, chatterTweaks, pageScope, chatterMentions } };
+  return { ok: true, settings: { modules, chatterTweaks, pageScope, chatterReplacer } };
 }

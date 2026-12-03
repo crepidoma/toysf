@@ -14,16 +14,20 @@ function useActiveTab(): ActiveTab | undefined {
   return tab;
 }
 
-function mentionErrorMessage(error: MentionValidationError): string {
+function replacerErrorMessage(error: RuleValidationError): string {
   switch (error) {
     case 'emptyField':
-      return i18n.t('common.mentions.errorEmptyField');
+      return i18n.t('common.replacer.errorEmptyField');
     case 'invalidHost':
-      return i18n.t('common.mentions.errorInvalidHost');
+      return i18n.t('common.replacer.errorInvalidHost');
     case 'invalidSfid':
-      return i18n.t('common.mentions.errorInvalidSfid');
-    case 'duplicateKey':
-      return i18n.t('common.mentions.errorDuplicateKey');
+      return i18n.t('common.replacer.errorInvalidSfid');
+    case 'invalidOffset':
+      return i18n.t('common.replacer.errorInvalidOffset');
+    case 'invalidFormat':
+      return i18n.t('common.replacer.errorInvalidFormat');
+    case 'duplicateSource':
+      return i18n.t('common.replacer.errorDuplicateSource');
   }
 }
 
@@ -105,12 +109,12 @@ function PageSection({ tab, url, scope }: PageSectionProps) {
 }
 
 type QuickMentionFormProps = {
-  initialDraft: MentionDraft;
-  mentions: MentionEntry[];
+  initialDraft: MentionRuleDraft;
+  rules: ReplacementRule[];
 };
 
-function QuickMentionForm({ initialDraft, mentions }: QuickMentionFormProps) {
-  const [key, setKey] = useState(initialDraft.key);
+function QuickMentionForm({ initialDraft, rules }: QuickMentionFormProps) {
+  const [source, setSource] = useState(initialDraft.source);
   const [name, setName] = useState(initialDraft.name);
   const [sfid, setSfid] = useState(initialDraft.sfid);
   const [status, setStatus] = useState<{ kind: 'done' | 'error'; message: string }>();
@@ -118,32 +122,32 @@ function QuickMentionForm({ initialDraft, mentions }: QuickMentionFormProps) {
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setStatus(undefined);
-    const result = validateMentionDraft({ host: initialDraft.host, key, name, sfid }, mentions);
+    const result = validateReplacementDraft({ type: 'mention', host: initialDraft.host, source, name, sfid }, rules);
     if (!result.ok) {
-      setStatus({ kind: 'error', message: mentionErrorMessage(result.error) });
+      setStatus({ kind: 'error', message: replacerErrorMessage(result.error) });
       return;
     }
-    const next: MentionEntry = { id: crypto.randomUUID(), ...result.value };
-    await vault.chatterMentions.setValue([...mentions, next]);
-    setStatus({ kind: 'done', message: i18n.t('common.mentions.added') });
+    const next: ReplacementRule = { id: crypto.randomUUID(), ...result.value };
+    await vault.chatterReplacer.setValue([...rules, next]);
+    setStatus({ kind: 'done', message: i18n.t('common.replacer.added') });
   };
 
   return (
     <form className="mention-form stack" onSubmit={(event) => void handleSubmit(event)}>
       <label className="field">
-        <span>{i18n.t('common.mentions.fieldKey')}</span>
+        <span>{i18n.t('common.replacer.fieldSource')}</span>
         <input
           type="text"
-          value={key}
-          placeholder={i18n.t('common.mentions.fieldKeyPlaceholder')}
+          value={source}
+          placeholder={i18n.t('common.replacer.fieldSourcePlaceholder')}
           onChange={(event) => {
-            setKey(event.target.value);
+            setSource(event.target.value);
             setStatus(undefined);
           }}
         />
       </label>
       <label className="field">
-        <span>{i18n.t('common.mentions.fieldName')}</span>
+        <span>{i18n.t('common.replacer.fieldName')}</span>
         <input
           type="text"
           value={name}
@@ -154,11 +158,11 @@ function QuickMentionForm({ initialDraft, mentions }: QuickMentionFormProps) {
         />
       </label>
       <label className="field">
-        <span>{i18n.t('common.mentions.fieldSfid')}</span>
+        <span>{i18n.t('common.replacer.fieldSfid')}</span>
         <input
           type="text"
           value={sfid}
-          placeholder={i18n.t('common.mentions.fieldSfidPlaceholder')}
+          placeholder={i18n.t('common.replacer.fieldSfidPlaceholder')}
           onChange={(event) => {
             setSfid(event.target.value);
             setStatus(undefined);
@@ -166,7 +170,7 @@ function QuickMentionForm({ initialDraft, mentions }: QuickMentionFormProps) {
         />
       </label>
       <button type="submit" className="primary">
-        {i18n.t('common.mentions.add')}
+        {i18n.t('common.replacer.add')}
       </button>
       {status !== undefined && (
         <p className={status.kind === 'error' ? 'error' : undefined} role={status.kind === 'error' ? 'alert' : 'status'}>
@@ -183,9 +187,9 @@ function App() {
   const modules = useStoredValue(vault.modules);
   const tweaks = useStoredValue(vault.chatterTweaks);
   const scope = useStoredValue(vault.pageScope);
-  const mentions = useStoredValue(vault.chatterMentions);
+  const rules = useStoredValue(vault.chatterReplacer);
 
-  if (tab === undefined || origins === undefined || modules === undefined || tweaks === undefined || scope === undefined || mentions === undefined) {
+  if (tab === undefined || origins === undefined || modules === undefined || tweaks === undefined || scope === undefined || rules === undefined) {
     return null;
   }
 
@@ -220,15 +224,15 @@ function App() {
         </section>
       )}
 
-      {modules.chatterMentions && originPattern !== undefined && (
+      {modules.chatterReplacer && originPattern !== undefined && (
         <section className="module-card stack">
-          <h2>{i18n.t('common.mentionsHeading')}</h2>
+          <h2>{i18n.t('common.replacerHeading')}</h2>
           {mentionCandidate !== undefined ? (
-            <QuickMentionForm initialDraft={mentionCandidate} mentions={mentions} />
+            <QuickMentionForm initialDraft={mentionCandidate} rules={rules} />
           ) : (
             <details>
-              <summary>{i18n.t('popup.mentionsAddSummary')}</summary>
-              <QuickMentionForm initialDraft={{ host, key: '', name: '', sfid: '' }} mentions={mentions} />
+              <summary>{i18n.t('popup.replacerAddSummary')}</summary>
+              <QuickMentionForm initialDraft={{ type: 'mention', host, source: '', name: '', sfid: '' }} rules={rules} />
             </details>
           )}
         </section>

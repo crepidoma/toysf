@@ -1,5 +1,5 @@
 extName: SF Toys
-extDescription: "Helper tools for Salesforce: Chatter readability, mention replacement, and query login. Unofficial, not affiliated with Salesforce."
+extDescription: "Helper tools for Salesforce: Chatter readability, text replacement, and query login. Unofficial, not affiliated with Salesforce."
 common:
   # ポップアップと設定ページの <html lang> に入れる、この文言の言語。
   lang: en
@@ -7,14 +7,14 @@ common:
     chatterTweaks:
       name: Chatter readability
       description: Automatically expands long Chatter posts and hides the right column to show the feed at full width.
-    chatterMentions:
-      name: Chatter mentions
-      description: Replaces registered keywords with Chatter mentions in Chatter editors.
+    chatterReplacer:
+      name: Chatter text replacer
+      description: Replaces registered keywords with Chatter mentions, snippets, or formatted dates in Chatter editors.
     queryLogin:
       name: Query login
       description: Auto-fills Salesforce login credentials passed via un and pw URL query parameters (requires extra permissions).
   tweaksHeading: Chatter readability
-  mentionsHeading: Chatter mentions
+  replacerHeading: Chatter text replacer
   queryLoginHeading: Query login
   autoExpand: Automatically click "Expand Post"
   hideSidebar: Hide the right column and show posts at full width
@@ -23,20 +23,30 @@ common:
     group: Group
     topic: Topic
     other: Record
-  mentions:
+  replacer:
+    fieldKind: Type
+    kindMention: Mention
+    kindStatic: Snippet
+    kindDate: Date / time
     fieldHost: Org host
     fieldHostPlaceholder: example.lightning.force.com
-    fieldKey: Keyword
-    fieldKeyPlaceholder: "@{Alice Smith}"
+    fieldHostOptionalPlaceholder: Leave empty for all orgs
+    fieldSource: Keyword
+    fieldSourcePlaceholder: "@{Alice Smith}"
     fieldName: Display name
     fieldSfid: Salesforce ID
     fieldSfidPlaceholder: 005000000000001AAA
+    fieldTarget: Replacement text
+    fieldFormat: Format
+    fieldOffset: Day offset
     add: Add
-    added: Added the mention.
-    errorEmptyField: Fill in all fields.
+    added: Added the rule.
+    errorEmptyField: Fill in all required fields.
     errorInvalidHost: Enter a valid Salesforce host (*.lightning.force.com or *.my.salesforce.com).
     errorInvalidSfid: Enter a 15- or 18-character alphanumeric Salesforce ID.
-    errorDuplicateKey: This org host and keyword combination is already registered.
+    errorInvalidOffset: Enter a whole number for the day offset.
+    errorInvalidFormat: Enter a valid date/time format.
+    errorDuplicateSource: This org scope and keyword combination is already registered.
 popup:
   openSalesforce: Open this popup on a Salesforce page to enable the org, register pages, or add mentions.
   orgDisabled: Disabled for this org ($1).
@@ -53,14 +63,14 @@ popup:
   allowRemove: Stop applying to this page
   denyAdd: Exclude this page
   denyRemove: Stop excluding this page
-  mentionsAddSummary: Add a mention for this org
+  replacerAddSummary: Add a mention for this org
   openOptions: Open settings
 options:
   title: SF Toys Settings
   tabsLabel: Settings sections
   tabGeneral: General
   tabChatterTweaks: Chatter readability
-  tabChatterMentions: Chatter mentions
+  tabChatterReplacer: Chatter text replacer
   tabQueryLogin: Query login
   modulesHeading: Modules
   modulesDescription: Turn each helper module on or off. Scripts run only for enabled modules on enabled orgs.
@@ -84,17 +94,22 @@ options:
   selectEntry: Select $1
   remove: Remove
   removeSelected: Unregister selected pages ($1)
-  mentionsUsageHint: "Replaces registered keywords when leaving the Chatter editor or pressing Ctrl/Cmd+Enter."
-  mentionsAddHeading: Add mention
-  mentionsListHeading: Registered mentions
-  mentionsFilterPlaceholder: Filter by org, keyword, name, or ID
-  mentionsNoItems: No mentions are registered.
-  mentionsNoMatches: No mentions match the filter.
-  mentionsEdit: Edit
-  mentionsSave: Save
-  mentionsCancel: Cancel
-  mentionsDelete: Delete
-  mentionsDeleteSelected: Delete selected mentions ($1)
+  replacerUsageHint: Replaces matching keywords when leaving the Chatter editor or pressing Ctrl/Cmd+Enter. Snippets are expanded first, then mentions and dates.
+  replacerStaticHint: Multiple lines are supported. Mentions and date keywords inside a snippet are expanded automatically.
+  replacerDatePreview: "Preview: $1"
+  replacerAddHeading: Add rule
+  replacerListHeading: Registered rules
+  replacerAllOrgs: All orgs
+  replacerFilterPlaceholder: Filter by org, keyword, or replacement
+  replacerFilterAll: All types
+  replacerColumnDetail: Replacement
+  replacerNoItems: No replacement rules are registered.
+  replacerNoMatches: No rules match the filter.
+  replacerEdit: Edit
+  replacerSave: Save
+  replacerCancel: Cancel
+  replacerDelete: Delete
+  replacerDeleteSelected: Delete selected rules ($1)
   queryLoginPermissionMissing: This module is enabled in settings, but its required permissions have not been granted yet.
   queryLoginGrantPermission: Grant permissions
   queryLoginPermissionDenied: Required permissions were not granted, so Query login was not enabled.
@@ -109,7 +124,7 @@ options:
   transferDescription: Export all settings to a JSON file to back them up or share them with others. Importing a file replaces the current settings with its contents.
   exportSettings: Export
   importSettings: Import
-  importConfirm: Import the settings from "$1"? The current settings will be replaced with the settings in the file ($2 registered pages, $3 mentions).
+  importConfirm: Import the settings from "$1"? The current settings will be replaced with the settings in the file ($2 registered pages, $3 replacement rules).
   importApply: Replace settings
   importCancel: Cancel
   importDone: Imported the settings.

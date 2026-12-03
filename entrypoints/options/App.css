@@ -169,7 +169,11 @@ button:disabled {
 }
 
 .field input[type="text"],
+.field input[type="number"],
+.field select,
+.field textarea,
 .filter-input,
+.filter-select,
 .cell-input {
   box-sizing: border-box;
   width: 100%;
@@ -181,8 +185,53 @@ button:disabled {
   font: inherit;
 }
 
+.field textarea {
+  resize: vertical;
+}
+
+.rule-form-fields,
+.rule-subfields {
+  align-self: stretch;
+}
+
+.filter-bar {
+  align-self: stretch;
+  flex-wrap: wrap;
+}
+
 .filter-input {
+  flex: 1 1 220px;
   max-width: 340px;
+}
+
+.filter-select {
+  width: auto;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--notice-bg);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.rule-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rule-target-preview {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.inline-editor-cell {
+  padding: 12px;
+  background: var(--notice-bg);
 }
 
 code {

@@ -1,5 +1,5 @@
 extName: SF Toys
-extDescription: "Salesforce の画面操作を補助するツール集です。Chatter 表示改善、メンション置換、クエリーログインを提供します。Salesforce 社とは関係のない非公式の拡張機能です。"
+extDescription: "Salesforce の画面操作を補助するツール集です。Chatter 表示改善、テキスト置換、クエリーログインを提供します。Salesforce 社とは関係のない非公式の拡張機能です。"
 common:
   # ポップアップと設定ページの <html lang> に入れる、この文言の言語。
   lang: ja
@@ -7,14 +7,14 @@ common:
     chatterTweaks:
       name: Chatter 表示改善
       description: 長い Chatter 投稿を自動で展開し、右側の列を隠してフィードを全幅で表示します。
-    chatterMentions:
-      name: Chatter メンション置換
-      description: Chatter の入力欄で、登録したキーワードをメンションに変換します。
+    chatterReplacer:
+      name: Chatter テキスト置換
+      description: Chatter の入力欄で、登録したキーワードをメンション、定型文、または日時に変換します。
     queryLogin:
       name: クエリーログイン
       description: URL クエリー文字列 (un、pw) から Salesforce のログイン情報を自動入力して送信します (追加の権限が必要)。
   tweaksHeading: Chatter 表示改善
-  mentionsHeading: Chatter メンション置換
+  replacerHeading: Chatter テキスト置換
   queryLoginHeading: クエリーログイン
   autoExpand: 「投稿を展開」を自動でクリックする
   hideSidebar: 右側の列を隠して、本文を全幅で表示する
@@ -23,20 +23,30 @@ common:
     group: グループ
     topic: トピック
     other: レコード
-  mentions:
+  replacer:
+    fieldKind: 種類
+    kindMention: メンション
+    kindStatic: 定型文
+    kindDate: 日時
     fieldHost: 組織のホスト名
     fieldHostPlaceholder: example.lightning.force.com
-    fieldKey: 置換する文字
-    fieldKeyPlaceholder: "@{山田 太郎}"
+    fieldHostOptionalPlaceholder: 空欄で全組織共通
+    fieldSource: 置換する文字
+    fieldSourcePlaceholder: "@{山田 太郎}"
     fieldName: 表示名
     fieldSfid: Salesforce ID
     fieldSfidPlaceholder: 005000000000001AAA
+    fieldTarget: 置換後のテキスト
+    fieldFormat: フォーマット
+    fieldOffset: 日数オフセット
     add: 追加
-    added: メンションを追加しました。
-    errorEmptyField: すべての項目を入力してください。
+    added: ルールを追加しました。
+    errorEmptyField: 必須項目をすべて入力してください。
     errorInvalidHost: 正しい Salesforce のホスト名 (*.lightning.force.com または *.my.salesforce.com) を入力してください。
     errorInvalidSfid: 15 桁または 18 桁の英数字の Salesforce ID を入力してください。
-    errorDuplicateKey: この組織と置換する文字の組み合わせはすでに登録されています。
+    errorInvalidOffset: 日数オフセットは整数で入力してください。
+    errorInvalidFormat: 正しい日時フォーマットを入力してください。
+    errorDuplicateSource: この対象組織と置換する文字の組み合わせはすでに登録されています。
 popup:
   openSalesforce: Salesforce の画面でポップアップを開くと、組織の有効化、画面の登録、メンションの追加ができます。
   orgDisabled: この組織 ($1) では無効です。
@@ -53,14 +63,14 @@ popup:
   allowRemove: この画面への適用をやめる
   denyAdd: この画面を除外する
   denyRemove: この画面の除外をやめる
-  mentionsAddSummary: この組織のメンションを追加する
+  replacerAddSummary: この組織のメンションを追加する
   openOptions: 設定を開く
 options:
   title: SF Toys 設定
   tabsLabel: 設定のセクション
   tabGeneral: 全般
   tabChatterTweaks: Chatter 表示改善
-  tabChatterMentions: Chatter メンション置換
+  tabChatterReplacer: Chatter テキスト置換
   tabQueryLogin: クエリーログイン
   modulesHeading: モジュール
   modulesDescription: 使用する補助機能ごとにオン、オフを切り替えられます。有効なモジュールのスクリプトだけを、許可した組織で実行します。
@@ -84,17 +94,22 @@ options:
   selectEntry: $1 を選択
   remove: 解除
   removeSelected: 選択した画面の登録を解除する ($1 件)
-  mentionsUsageHint: "Chatter の入力欄からフォーカスが外れたとき、または Ctrl/Cmd+Enter 押下時にキーワードをメンションへ置換します。"
-  mentionsAddHeading: メンションを追加
-  mentionsListHeading: 登録したメンション
-  mentionsFilterPlaceholder: 組織、置換する文字、表示名、ID で絞り込み
-  mentionsNoItems: 登録したメンションはありません。
-  mentionsNoMatches: 条件に一致するメンションはありません。
-  mentionsEdit: 編集
-  mentionsSave: 保存
-  mentionsCancel: キャンセル
-  mentionsDelete: 削除
-  mentionsDeleteSelected: 選択したメンションを削除する ($1 件)
+  replacerUsageHint: Chatter の入力欄からフォーカスが外れたとき、または Ctrl/Cmd+Enter 押下時にキーワードを置換します。定型文を展開したあと、その中のメンションと日時も続けて展開します。
+  replacerStaticHint: 複数行の入力に対応しています。定型文の中に書いたメンションや日時のキーワードも自動で展開されます。
+  replacerDatePreview: "プレビュー: $1"
+  replacerAddHeading: ルールを追加
+  replacerListHeading: 登録したルール
+  replacerAllOrgs: 全組織共通
+  replacerFilterPlaceholder: 組織、置換する文字、置換内容で絞り込み
+  replacerFilterAll: すべての種類
+  replacerColumnDetail: 置換内容
+  replacerNoItems: 登録したルールはありません。
+  replacerNoMatches: 条件に一致するルールはありません。
+  replacerEdit: 編集
+  replacerSave: 保存
+  replacerCancel: キャンセル
+  replacerDelete: 削除
+  replacerDeleteSelected: 選択したルールを削除する ($1 件)
   queryLoginPermissionMissing: 設定では有効になっていますが、必要な権限がまだ許可されていません。
   queryLoginGrantPermission: 権限を許可する
   queryLoginPermissionDenied: 必要な権限が許可されなかったため、クエリーログインを有効にできませんでした。
@@ -109,7 +124,7 @@ options:
   transferDescription: 設定を JSON ファイルにエクスポートして、バックアップやほかの人への共有ができます。インポートすると、今の設定はファイルの内容に置き換わります。
   exportSettings: エクスポート
   importSettings: インポート
-  importConfirm: 「$1」の設定をインポートしますか。今の設定は、ファイルの設定 (登録した画面 $2 件、メンション $3 件) に置き換わります。
+  importConfirm: 「$1」の設定をインポートしますか。今の設定は、ファイルの設定 (登録した画面 $2 件、置換ルール $3 件) に置き換わります。
   importApply: 設定を置き換える
   importCancel: キャンセル
   importDone: 設定をインポートしました。

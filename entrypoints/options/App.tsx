@@ -1,20 +1,20 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 
-import { MentionsTab } from './MentionsTab.tsx';
 import { QueryLoginTab } from './QueryLoginTab.tsx';
+import { ReplacerTab } from './ReplacerTab.tsx';
 import { PendingOrgs, SelectableTable, SelectCell } from './shared.tsx';
 
 import './App.css';
 
-type TabId = 'general' | 'chatterTweaks' | 'chatterMentions' | 'queryLogin';
+type TabId = 'general' | 'chatterTweaks' | 'chatterReplacer' | 'queryLogin';
 
 const TABS: readonly {
   id: TabId;
-  labelKey: 'options.tabGeneral' | 'options.tabChatterTweaks' | 'options.tabChatterMentions' | 'options.tabQueryLogin';
+  labelKey: 'options.tabGeneral' | 'options.tabChatterTweaks' | 'options.tabChatterReplacer' | 'options.tabQueryLogin';
 }[] = [
   { id: 'general', labelKey: 'options.tabGeneral' },
   { id: 'chatterTweaks', labelKey: 'options.tabChatterTweaks' },
-  { id: 'chatterMentions', labelKey: 'options.tabChatterMentions' },
+  { id: 'chatterReplacer', labelKey: 'options.tabChatterReplacer' },
   { id: 'queryLogin', labelKey: 'options.tabQueryLogin' },
 ];
 
@@ -53,7 +53,7 @@ type ModulesSectionProps = {
 };
 
 function ModulesSection({ modules, hasQueryLoginPermission, onToggleQueryLogin, queryLoginDenied }: ModulesSectionProps) {
-  const toggleModule = (id: 'chatterTweaks' | 'chatterMentions', enabled: boolean) => void vault.modules.setValue({ ...modules, [id]: enabled });
+  const toggleModule = (id: 'chatterTweaks' | 'chatterReplacer', enabled: boolean) => void vault.modules.setValue({ ...modules, [id]: enabled });
 
   return (
     <section className="stack">
@@ -73,13 +73,13 @@ function ModulesSection({ modules, hasQueryLoginPermission, onToggleQueryLogin, 
         </li>
         <li className="module-item">
           <div className="stack module-item-info">
-            <span className="module-item-title">{i18n.t('common.modules.chatterMentions.name')}</span>
-            <p className="hint">{i18n.t('common.modules.chatterMentions.description')}</p>
+            <span className="module-item-title">{i18n.t('common.modules.chatterReplacer.name')}</span>
+            <p className="hint">{i18n.t('common.modules.chatterReplacer.description')}</p>
           </div>
           <Switch
-            checked={modules.chatterMentions}
-            onChange={(enabled) => toggleModule('chatterMentions', enabled)}
-            ariaLabel={i18n.t('common.modules.chatterMentions.name')}
+            checked={modules.chatterReplacer}
+            onChange={(enabled) => toggleModule('chatterReplacer', enabled)}
+            ariaLabel={i18n.t('common.modules.chatterReplacer.name')}
           />
         </li>
         <li className="module-item">
@@ -201,19 +201,19 @@ function SettingsTransfer({
   modules,
   tweaks,
   scope,
-  mentions,
+  rules,
 }: {
   modules: ModulesState;
   tweaks: ChatterTweaks;
   scope: PageScope;
-  mentions: MentionEntry[];
+  rules: ReplacementRule[];
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ fileName: string; settings: Settings }>();
   const [status, setStatus] = useState<TransferStatus>();
 
   const exportSettings = () => {
-    const blob = new Blob([serializeSettings({ modules, chatterTweaks: tweaks, pageScope: scope, chatterMentions: mentions })], {
+    const blob = new Blob([serializeSettings({ modules, chatterTweaks: tweaks, pageScope: scope, chatterReplacer: rules })], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(blob);
@@ -252,7 +252,7 @@ function SettingsTransfer({
         vault.modules.setValue(settings.modules),
         vault.chatterTweaks.setValue(settings.chatterTweaks),
         vault.pageScope.setValue(settings.pageScope),
-        vault.chatterMentions.setValue(settings.chatterMentions),
+        vault.chatterReplacer.setValue(settings.chatterReplacer),
       ]);
       setStatus({ kind: 'done', message: i18n.t('options.importDone') });
     } catch (error) {
@@ -291,7 +291,7 @@ function SettingsTransfer({
             {i18n.t('options.importConfirm', [
               pending.fileName,
               String(pending.settings.pageScope.entries.length),
-              String(pending.settings.chatterMentions.length),
+              String(pending.settings.chatterReplacer.length),
             ])}
           </p>
           <div className="check">
@@ -323,7 +323,7 @@ function App() {
   const modules = useStoredValue(vault.modules);
   const tweaks = useStoredValue(vault.chatterTweaks);
   const scope = useStoredValue(vault.pageScope);
-  const mentions = useStoredValue(vault.chatterMentions);
+  const rules = useStoredValue(vault.chatterReplacer);
 
   if (
     origins === undefined ||
@@ -331,7 +331,7 @@ function App() {
     modules === undefined ||
     tweaks === undefined ||
     scope === undefined ||
-    mentions === undefined
+    rules === undefined
   ) {
     return null;
   }
@@ -411,7 +411,7 @@ function App() {
     }
   };
 
-  const allConfiguredHosts = [...scope.entries.map((entry) => entry.host), ...mentions.map((item) => item.host)];
+  const allConfiguredHosts = [...scope.entries.map((entry) => entry.host), ...rules.flatMap((item) => (item.host !== undefined ? [item.host] : []))];
 
   return (
     <main className="stack">
@@ -458,7 +458,7 @@ function App() {
           <section className="stack">
             <h2>{i18n.t('options.transferHeading')}</h2>
             <p className="hint">{i18n.t('options.transferDescription')}</p>
-            <SettingsTransfer modules={modules} tweaks={tweaks} scope={scope} mentions={mentions} />
+            <SettingsTransfer modules={modules} tweaks={tweaks} scope={scope} rules={rules} />
           </section>
         </TabPanel>
 
@@ -500,8 +500,8 @@ function App() {
           </section>
         </TabPanel>
 
-        <TabPanel id="chatterMentions" active={activeTab === 'chatterMentions'} onBeforeMatch={() => selectTab('chatterMentions')}>
-          <MentionsTab origins={origins} modules={modules} mentions={mentions} />
+        <TabPanel id="chatterReplacer" active={activeTab === 'chatterReplacer'} onBeforeMatch={() => selectTab('chatterReplacer')}>
+          <ReplacerTab origins={origins} modules={modules} rules={rules} />
         </TabPanel>
 
         <TabPanel id="queryLogin" active={activeTab === 'queryLogin'} onBeforeMatch={() => selectTab('queryLogin')}>

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { parseSettings, type Settings, serializeSettings } from './settings-file.ts';
 
 const settings: Settings = {
-  modules: { chatterTweaks: true, chatterMentions: true, queryLogin: false },
+  modules: { chatterTweaks: true, chatterReplacer: true, queryLogin: false },
   chatterTweaks: { autoExpand: true, hideSidebar: false },
   pageScope: {
     mode: 'deny',
@@ -13,13 +13,27 @@ const settings: Settings = {
       { recordId: '0TO000000000001AAA', label: 'トピック', host: 'example--dev.sandbox.lightning.force.com' },
     ],
   },
-  chatterMentions: [
+  chatterReplacer: [
     {
-      id: 'mention-1',
+      id: 'rule-1',
+      type: 'mention',
       host: 'example.lightning.force.com',
-      key: '@{Alice}',
+      source: '@{Alice}',
       name: 'Alice',
       sfid: '005000000000001AAA',
+    },
+    {
+      id: 'rule-2',
+      type: 'static',
+      source: '@daily',
+      target: '@{Alice}さん\n{{today}}の報告',
+    },
+    {
+      id: 'rule-3',
+      type: 'date',
+      source: '{{today}}',
+      format: 'YYYY/MM/DD',
+      offset: 0,
     },
   ],
 };
@@ -91,7 +105,7 @@ describe('parseSettings', () => {
         modules: settings.modules,
         chatterTweaks: settings.chatterTweaks,
         pageScope: { mode: 'allow', entries: [{ recordId: '0F9000000000001AAA', label: '0F9000000000001AAA', host: 'example.lightning.force.com' }] },
-        chatterMentions: settings.chatterMentions,
+        chatterReplacer: settings.chatterReplacer,
       },
     });
   });
@@ -107,37 +121,63 @@ describe('parseSettings', () => {
     assert.deepEqual(result.ok && result.settings.pageScope.entries.map((entry) => entry.label), ['1 つ目', '別の組織']);
   });
 
-  it('メンションに不正な項目があれば読み込まず、重複するキーは最初のものだけを残す', () => {
+  it('置換ルールに不正な項目があれば読み込まず、同一スコープ内の重複キーワードは最初のものだけを残す', () => {
     assert.deepEqual(
-      parseSettings(fileWith({ chatterMentions: [{ id: '1', host: 'example.com', key: '@{A}', name: 'A', sfid: '005000000000001AAA' }] })),
+      parseSettings(
+        fileWith({
+          chatterReplacer: [{ id: '1', type: 'mention', host: 'example.com', source: '@{A}', name: 'A', sfid: '005000000000001AAA' }],
+        }),
+      ),
       { ok: false, error: 'invalid' },
     );
     const result = parseSettings(
       fileWith({
-        chatterMentions: [
-          { id: '1', host: 'Example.Lightning.Force.com', key: '@{A}', name: 'First', sfid: '005000000000001AAA' },
-          { id: '2', host: 'example.lightning.force.com', key: '@{A}', name: 'Second', sfid: '005000000000002AAA' },
+        chatterReplacer: [
+          { id: '1', type: 'mention', host: 'Example.Lightning.Force.com', source: '@{A}', name: 'First', sfid: '005000000000001AAA' },
+          { id: '2', type: 'static', host: 'example.lightning.force.com', source: '@{A}', target: 'Second' },
+          { id: '3', type: 'static', source: '@{A}', target: 'Global' },
         ],
       }),
     );
     assert.equal(result.ok, true);
-    assert.deepEqual(result.ok && result.settings.chatterMentions.map((item) => item.name), ['First']);
+    // 特定組織と全組織共通は別スコープとして残る。
+    assert.deepEqual(result.ok && result.settings.chatterReplacer.map((item) => item.id), ['1', '3']);
   });
 
-  it('Readable Chatter v1 の設定ファイルも読み込める', () => {
-    const legacy = JSON.stringify({
+  it('旧形式 (chatterMentions / Readable Chatter v1) の設定ファイルも読み込める', () => {
+    const legacyReadable = JSON.stringify({
       format: 'readable-chatter-settings',
       version: 1,
       chatterTweaks: { autoExpand: false, hideSidebar: true },
       pageScope: settings.pageScope,
     });
-    assert.deepEqual(parseSettings(legacy), {
+    assert.deepEqual(parseSettings(legacyReadable), {
       ok: true,
       settings: {
-        modules: { chatterTweaks: true, chatterMentions: true, queryLogin: false },
+        modules: { chatterTweaks: true, chatterReplacer: true, queryLogin: false },
         chatterTweaks: { autoExpand: false, hideSidebar: true },
         pageScope: settings.pageScope,
-        chatterMentions: [],
+        chatterReplacer: [],
+      },
+    });
+
+    const legacyMentions = JSON.stringify({
+      format: 'sf-toys-settings',
+      version: 1,
+      modules: { chatterTweaks: true, chatterMentions: false, queryLogin: false },
+      chatterTweaks: settings.chatterTweaks,
+      pageScope: settings.pageScope,
+      chatterMentions: [{ id: 'm1', host: 'example.lightning.force.com', key: '@{A}', name: 'Alice', sfid: '005000000000001AAA' }],
+    });
+    assert.deepEqual(parseSettings(legacyMentions), {
+      ok: true,
+      settings: {
+        modules: { chatterTweaks: true, chatterReplacer: false, queryLogin: false },
+        chatterTweaks: settings.chatterTweaks,
+        pageScope: settings.pageScope,
+        chatterReplacer: [
+          { id: 'm1', type: 'mention', host: 'example.lightning.force.com', source: '@{A}', name: 'Alice', sfid: '005000000000001AAA' },
+        ],
       },
     });
   });

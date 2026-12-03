@@ -23,7 +23,7 @@ function shouldSkipElement(element: Element): boolean {
   );
 }
 
-function createMentionSpan(mention: MentionEntry): HTMLSpanElement {
+function createMentionSpan(mention: MentionRule): HTMLSpanElement {
   const span = document.createElement('span');
   span.classList.add('ql-chatter-mention', 'quill_widget_element');
   span.contentEditable = 'false';
@@ -41,26 +41,25 @@ export default defineContentScript({
   registration: 'runtime',
   async main(ctx) {
     const currentHost = window.location.hostname.toLowerCase();
+    const locale = browser.i18n.getUILanguage();
 
-    let [modules, allMentions] = await Promise.all([vault.modules.getValue(), vault.chatterMentions.getValue()]);
-    let hostMentions: MentionEntry[] = [];
+    let [modules, allRules] = await Promise.all([vault.modules.getValue(), vault.chatterReplacer.getValue()]);
+    let resolved = resolveRulesForHost(allRules, currentHost);
 
-    const refreshHostMentions = () => {
-      hostMentions = allMentions.filter((mention) => mention.host === currentHost);
-    };
-    refreshHostMentions();
-
-    const replaceInElement = (root: Element) => {
+    const replaceInElement = (root: Element, rules: readonly ReplacementRule[], context: ReplacementContext) => {
+      if (rules.length === 0) {
+        return;
+      }
       // 置換で childNodes が増減するため、走査開始時のノード一覧をコピーして順に処理する。
       for (const node of [...root.childNodes]) {
         if (node.nodeType === Node.ELEMENT_NODE) {
           const element = node as Element;
           if (!shouldSkipElement(element)) {
-            replaceInElement(element);
+            replaceInElement(element, rules, context);
           }
         } else if (node.nodeType === Node.TEXT_NODE) {
           const textNode = node as Text;
-          const segments = planTextReplacements(textNode.textContent ?? '', hostMentions);
+          const segments = applyRulesToText(textNode.textContent ?? '', rules, context);
           if (segments === undefined) {
             continue;
           }
@@ -68,6 +67,8 @@ export default defineContentScript({
           for (const segment of segments) {
             if (segment.kind === 'mention') {
               fragment.append(createMentionSpan(segment.mention));
+            } else if (segment.kind === 'br') {
+              fragment.append(document.createElement('br'));
             } else {
               fragment.append(document.createTextNode(segment.value));
             }
@@ -78,10 +79,13 @@ export default defineContentScript({
     };
 
     const execute = (editor: HTMLElement) => {
-      if (!modules.chatterMentions || hostMentions.length === 0) {
+      if (!modules.chatterReplacer || (resolved.staticRules.length === 0 && resolved.leafRules.length === 0)) {
         return;
       }
-      replaceInElement(editor);
+      const context: ReplacementContext = { now: new Date(), locale };
+      // 1 パス目で定型文を展開し、2 パス目でその中に含まれるメンションや日時を展開する。
+      replaceInElement(editor, resolved.staticRules, context);
+      replaceInElement(editor, resolved.leafRules, context);
     };
 
     const onFocusOut = (event: FocusEvent) => {
@@ -103,16 +107,16 @@ export default defineContentScript({
     const unwatchModules = vault.modules.watch((value) => {
       modules = value;
     });
-    const unwatchMentions = vault.chatterMentions.watch((value) => {
-      allMentions = value;
-      refreshHostMentions();
+    const unwatchRules = vault.chatterReplacer.watch((value) => {
+      allRules = value;
+      resolved = resolveRulesForHost(allRules, currentHost);
     });
 
     ctx.onInvalidated(() => {
       document.body.removeEventListener('focusout', onFocusOut);
       document.body.removeEventListener('keydown', onKeyDown, true);
       unwatchModules();
-      unwatchMentions();
+      unwatchRules();
     });
   },
 });

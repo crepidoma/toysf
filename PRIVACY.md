@@ -10,10 +10,10 @@ SF Toys (以下「本拡張機能」) が扱う情報と、その扱い方を説
 
 本拡張機能は、次の情報を保存します。
 
-- モジュール設定: 各補助モジュール (Chatter 表示改善、Chatter メンション置換、クエリーログイン) のオン、オフ
+- モジュール設定: 各補助モジュール (Chatter 表示改善、Chatter テキスト置換、クエリーログイン) のオン、オフ
 - Chatter 表示改善の設定: 「投稿を展開」の自動クリックと右側の列の非表示のオン、オフ、適用する画面の方式 (ホワイトリストまたはブラックリスト)
 - 登録した画面: 利用者がポップアップで登録した画面ごとに、Salesforce のレコード ID、画面の名前 (登録したときのタブのタイトルから作成したもの)、組織の Lightning Experience のホスト名
-- 登録したメンション: 利用者が登録した組織のホスト名、置換する文字、表示名、Salesforce ID
+- 登録した置換ルール: 利用者が登録したルールの種類 (メンション、定型文、日時)、対象組織のホスト名 (任意)、置換する文字、表示名、Salesforce ID、置換後のテキスト、日時フォーマットおよび日数オフセット
 
 クエリーログインを有効にしている場合、URL クエリー文字列 (`un`、`pw`) に含まれる認証情報はリダイレクト完了までメモリ上でのみ一時保持し、ログインフォームへの入力直後に破棄します。認証情報をストレージに保存したり、外部へ送信したりすることはありません。
 
@@ -33,7 +33,7 @@ Salesforce の画面では、有効なモジュールの画面操作補助だけ
 
 ### 情報の削除
 
-登録した画面やメンションは、設定ページで削除できます。本拡張機能をアンインストールすると、保存したすべての情報が削除されます。
+登録した画面や置換ルールは、設定ページで削除できます。本拡張機能をアンインストールすると、保存したすべての情報が削除されます。
 
 ### このポリシーの変更
 
@@ -51,10 +51,10 @@ This policy describes what information SF Toys ("the extension") handles and how
 
 The extension stores the following information:
 
-- Module settings: whether each helper module (Chatter readability, Chatter mentions, Query login) is enabled
+- Module settings: whether each helper module (Chatter readability, Chatter text replacer, Query login) is enabled
 - Chatter readability settings: whether automatically clicking "Expand Post" and hiding the right column are on, and the scope mode (allowlist or blocklist)
 - Registered pages: for each page the user registers from the popup, the Salesforce record ID, the page name (derived from the tab title at registration time), and the Lightning Experience host name of the org
-- Registered mentions: for each mention registered by the user, the org host name, keyword, display name, and Salesforce ID
+- Registered replacement rules: for each rule registered by the user, the rule type (mention, snippet, or date/time), optional org host name, keyword, display name, Salesforce ID, replacement text, date/time format, and day offset
 
 When Query login is enabled, credentials in the URL query string (`un`, `pw`) are held transiently in memory only until the redirect completes and are discarded immediately after filling the login form. They are never saved to storage or transmitted externally.
 
@@ -74,7 +74,7 @@ On Salesforce pages, the extension only performs the UI assistance of enabled mo
 
 ### Deleting the information
 
-Registered pages and mentions can be deleted on the settings page. Uninstalling the extension deletes all stored information.
+Registered pages and replacement rules can be deleted on the settings page. Uninstalling the extension deletes all stored information.
 
 ### Changes to this policy
 
