@@ -1,0 +1,106 @@
+extName: SF Toys
+extDescription: "Helper tools for everyday Salesforce operations: Chatter readability and mention replacement. Unofficial, not affiliated with Salesforce."
+common:
+  # ポップアップと設定ページの <html lang> に入れる、この文言の言語。
+  lang: en
+  modules:
+    chatterTweaks:
+      name: Chatter readability
+      description: Automatically expands long Chatter posts and hides the right column to show the feed at full width.
+    chatterMentions:
+      name: Chatter mentions
+      description: Replaces registered keywords with Chatter mentions in Chatter editors.
+  tweaksHeading: Chatter readability
+  mentionsHeading: Chatter mentions
+  autoExpand: Automatically click "Expand Post"
+  hideSidebar: Hide the right column and show posts at full width
+  kind:
+    user: User
+    group: Group
+    topic: Topic
+    other: Record
+  mentions:
+    fieldHost: Org host
+    fieldHostPlaceholder: example.lightning.force.com
+    fieldKey: Keyword
+    fieldKeyPlaceholder: "@{Alice Smith}"
+    fieldName: Display name
+    fieldSfid: Salesforce ID
+    fieldSfidPlaceholder: 005000000000001AAA
+    add: Add
+    added: Added the mention.
+    errorEmptyField: Fill in all fields.
+    errorInvalidHost: Enter a valid Salesforce host (*.lightning.force.com or *.my.salesforce.com).
+    errorInvalidSfid: Enter a 15- or 18-character alphanumeric Salesforce ID.
+    errorDuplicateKey: This org host and keyword combination is already registered.
+popup:
+  openSalesforce: Open this popup on a Salesforce page to enable the org, register pages, or add mentions.
+  orgDisabled: Disabled for this org ($1).
+  enableOrg: Enable for this org
+  enableOrgDenied: The permission was not granted, so the org was not enabled.
+  orgEnabled: Enabled. Reload the page to apply the changes.
+  reload: Reload
+  moduleDisabled: Chatter readability is turned off.
+  enableModule: Turn on
+  pageInScope: This page is a target of Chatter readability.
+  pageOutOfScope: This page is not a target of Chatter readability.
+  notRecordPage: This page is not a record page, so it cannot be registered.
+  allowAdd: Apply to this page
+  allowRemove: Stop applying to this page
+  denyAdd: Exclude this page
+  denyRemove: Stop excluding this page
+  mentionsAddSummary: Add a mention for this org
+  openOptions: Open settings
+options:
+  title: SF Toys Settings
+  tabsLabel: Settings sections
+  tabGeneral: General
+  tabChatterTweaks: Chatter readability
+  tabChatterMentions: Chatter mentions
+  modulesHeading: Modules
+  modulesDescription: Turn each helper module on or off. Scripts run only for enabled modules on enabled orgs.
+  moduleEnabled: Enable this module
+  tweaksActionsHeading: Tweaks to apply
+  orgsHeading: Enabled orgs
+  orgsDescription: SF Toys runs only on pages of enabled orgs. To enable an org, open the extension popup on a page of that org.
+  noOrgs: No orgs are enabled.
+  disableOrg: Disable
+  disableSelected: Disable selected orgs ($1)
+  scopeHeading: Pages to apply to
+  scopeAllow: Only registered pages (allowlist)
+  scopeDeny: All pages except registered ones (blocklist)
+  entriesHeading: Registered pages
+  entriesDescription: To register or unregister a page, open the extension popup on that page.
+  noEntries: No pages are registered.
+  columnName: Name
+  columnKind: Type
+  columnOrg: Org
+  selectAll: Select all
+  selectEntry: Select $1
+  remove: Remove
+  removeSelected: Unregister selected pages ($1)
+  mentionsUsageHint: "Replaces registered keywords when leaving the Chatter editor or pressing Ctrl/Cmd+Enter."
+  mentionsAddHeading: Add mention
+  mentionsListHeading: Registered mentions
+  mentionsFilterPlaceholder: Filter by org, keyword, name, or ID
+  mentionsNoItems: No mentions are registered.
+  mentionsNoMatches: No mentions match the filter.
+  mentionsEdit: Edit
+  mentionsSave: Save
+  mentionsCancel: Cancel
+  mentionsDelete: Delete
+  mentionsDeleteSelected: Delete selected mentions ($1)
+  pendingOrgsDescription: Registered settings include orgs that are not enabled. Enable them to run SF Toys there. Reload open Salesforce pages to apply the changes.
+  enableOrg: Enable
+  enableOrgDenied: The permission was not granted, so the org was not enabled.
+  transferHeading: Export and import settings
+  transferDescription: Export all settings to a JSON file to back them up or share them with others. Importing a file replaces the current settings with its contents.
+  exportSettings: Export
+  importSettings: Import
+  importConfirm: Import the settings from "$1"? The current settings will be replaced with the settings in the file ($2 registered pages, $3 mentions).
+  importApply: Replace settings
+  importCancel: Cancel
+  importDone: Imported the settings.
+  importInvalid: The file could not be read as settings. Choose a file exported from SF Toys (or Readable Chatter).
+  importUnsupportedVersion: This settings file was exported from a newer version of SF Toys. Update the extension and try again.
+  importFailed: Failed to import the settings. Try again.

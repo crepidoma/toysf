@@ -1,0 +1,191 @@
+/* base.css の .stack の gap より優先させるため、main.stack で指定する。 */
+main.stack {
+  gap: 16px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  font-size: 20px;
+}
+
+.tablist {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.tablist [role="tab"] {
+  position: relative;
+  flex: none;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  color: var(--muted);
+}
+
+.tablist [role="tab"]:hover {
+  color: var(--fg);
+}
+
+/* 色だけに頼らず、border による下線で選択状態を示す(強制カラーモードでも消えないようにする)。 */
+.tablist [role="tab"][aria-selected="true"] {
+  color: var(--accent);
+}
+
+.tablist [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--accent);
+}
+
+/* hidden="until-found" の非表示パネルが空の余白を作らないよう、パネル本体には枠や余白を付けず内側のラッパーに付ける。 */
+.tabpanels {
+  align-self: stretch;
+}
+
+.tabpanel-body {
+  gap: 16px;
+}
+
+/* セクションの区切りが分かるように、セクションごとに枠で囲む。 */
+section {
+  align-self: stretch;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+section h2 {
+  font-size: 15px;
+}
+
+.module-list {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.module-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.module-item:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.module-item-info {
+  gap: 2px;
+}
+
+.module-item-title {
+  font-weight: 600;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  font-weight: 600;
+}
+
+.select {
+  width: 1px;
+}
+
+.actions {
+  width: 1px;
+  white-space: nowrap;
+}
+
+a {
+  color: var(--accent);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.table-wrapper,
+.table-wrapper table {
+  align-self: stretch;
+}
+
+.notice {
+  align-self: stretch;
+}
+
+/* 組織の表の「無効にする」と同じく、ボタンを行の右端に配置する。 */
+.pending-orgs {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pending-orgs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mention-add-form {
+  align-self: stretch;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-self: stretch;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.field input[type="text"],
+.filter-input,
+.cell-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+.filter-input {
+  max-width: 340px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}

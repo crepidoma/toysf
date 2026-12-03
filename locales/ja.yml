@@ -1,0 +1,106 @@
+extName: SF Toys
+extDescription: "Salesforce の画面操作を補助するツール集です。Chatter の表示改善やメンション置換を提供します。Salesforce 社とは関係のない非公式の拡張機能です。"
+common:
+  # ポップアップと設定ページの <html lang> に入れる、この文言の言語。
+  lang: ja
+  modules:
+    chatterTweaks:
+      name: Chatter 表示改善
+      description: 長い Chatter 投稿を自動で展開し、右側の列を隠してフィードを全幅で表示します。
+    chatterMentions:
+      name: Chatter メンション置換
+      description: Chatter の入力欄で、登録したキーワードをメンションに変換します。
+  tweaksHeading: Chatter 表示改善
+  mentionsHeading: Chatter メンション置換
+  autoExpand: 「投稿を展開」を自動でクリックする
+  hideSidebar: 右側の列を隠して、本文を全幅で表示する
+  kind:
+    user: ユーザー
+    group: グループ
+    topic: トピック
+    other: レコード
+  mentions:
+    fieldHost: 組織のホスト名
+    fieldHostPlaceholder: example.lightning.force.com
+    fieldKey: 置換する文字
+    fieldKeyPlaceholder: "@{山田 太郎}"
+    fieldName: 表示名
+    fieldSfid: Salesforce ID
+    fieldSfidPlaceholder: 005000000000001AAA
+    add: 追加
+    added: メンションを追加しました。
+    errorEmptyField: すべての項目を入力してください。
+    errorInvalidHost: 正しい Salesforce のホスト名(*.lightning.force.com または *.my.salesforce.com)を入力してください。
+    errorInvalidSfid: 15 桁または 18 桁の英数字の Salesforce ID を入力してください。
+    errorDuplicateKey: この組織と置換する文字の組み合わせはすでに登録されています。
+popup:
+  openSalesforce: Salesforce の画面でポップアップを開くと、組織の有効化、画面の登録、メンションの追加ができます。
+  orgDisabled: この組織($1)では無効です。
+  enableOrg: この組織で有効にする
+  enableOrgDenied: 権限が許可されなかったため、有効にできませんでした。
+  orgEnabled: 有効にしました。ページを再読み込みすると反映されます。
+  reload: 再読み込み
+  moduleDisabled: Chatter 表示改善は無効になっています。
+  enableModule: 有効にする
+  pageInScope: この画面は Chatter 表示改善の対象です。
+  pageOutOfScope: この画面は Chatter 表示改善の対象外です。
+  notRecordPage: レコードページではないため、この画面は登録できません。
+  allowAdd: この画面に適用する
+  allowRemove: この画面への適用をやめる
+  denyAdd: この画面を除外する
+  denyRemove: この画面の除外をやめる
+  mentionsAddSummary: この組織のメンションを追加する
+  openOptions: 設定を開く
+options:
+  title: SF Toys 設定
+  tabsLabel: 設定のセクション
+  tabGeneral: 全般
+  tabChatterTweaks: Chatter 表示改善
+  tabChatterMentions: Chatter メンション置換
+  modulesHeading: モジュール
+  modulesDescription: 使用する補助機能ごとにオン、オフを切り替えられます。有効なモジュールのスクリプトだけを、許可した組織で実行します。
+  moduleEnabled: このモジュールを有効にする
+  tweaksActionsHeading: 適用する補正
+  orgsHeading: 有効にした組織
+  orgsDescription: SF Toys は、有効にした組織の画面だけで動作します。組織を有効にするには、その組織の画面で拡張機能のポップアップを開きます。
+  noOrgs: 有効にした組織はありません。
+  disableOrg: 無効にする
+  disableSelected: 選択した組織を無効にする($1 件)
+  scopeHeading: 適用する画面
+  scopeAllow: 登録した画面だけに適用する (ホワイトリスト)
+  scopeDeny: 登録した画面以外のすべてに適用する (ブラックリスト)
+  entriesHeading: 登録した画面
+  entriesDescription: 画面の登録と解除は、その画面で拡張機能のポップアップを開いて行います。
+  noEntries: 登録した画面はありません。
+  columnName: 名前
+  columnKind: 種類
+  columnOrg: 組織
+  selectAll: すべて選択
+  selectEntry: $1 を選択
+  remove: 解除
+  removeSelected: 選択した画面の登録を解除する($1 件)
+  mentionsUsageHint: "Chatter の入力欄からフォーカスが外れたとき、または Ctrl/Cmd+Enter 押下時にキーワードをメンションへ置換します。"
+  mentionsAddHeading: メンションを追加
+  mentionsListHeading: 登録したメンション
+  mentionsFilterPlaceholder: 組織、置換する文字、表示名、ID で絞り込み
+  mentionsNoItems: 登録したメンションはありません。
+  mentionsNoMatches: 条件に一致するメンションはありません。
+  mentionsEdit: 編集
+  mentionsSave: 保存
+  mentionsCancel: キャンセル
+  mentionsDelete: 削除
+  mentionsDeleteSelected: 選択したメンションを削除する($1 件)
+  pendingOrgsDescription: 登録済みの設定に、有効にしていない組織があります。適用するには、組織を有効にしてください。開いている Salesforce の画面は、再読み込みすると反映されます。
+  enableOrg: 有効にする
+  enableOrgDenied: 権限が許可されなかったため、有効にできませんでした。
+  transferHeading: 設定のエクスポートとインポート
+  transferDescription: 設定を JSON ファイルにエクスポートして、バックアップやほかの人への共有ができます。インポートすると、今の設定はファイルの内容に置き換わります。
+  exportSettings: エクスポート
+  importSettings: インポート
+  importConfirm: 「$1」の設定をインポートしますか。今の設定は、ファイルの設定(登録した画面 $2 件、メンション $3 件)に置き換わります。
+  importApply: 設定を置き換える
+  importCancel: キャンセル
+  importDone: 設定をインポートしました。
+  importInvalid: 設定のファイルとして読み込めませんでした。SF Toys(または Readable Chatter)からエクスポートしたファイルを選んでください。
+  importUnsupportedVersion: このバージョンの SF Toys では読み込めない設定のファイルです。拡張機能を更新してから、もう一度試してください。
+  importFailed: 設定をインポートできませんでした。もう一度試してください。

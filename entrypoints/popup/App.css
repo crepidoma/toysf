@@ -1,0 +1,60 @@
+body {
+  width: 340px;
+}
+
+main {
+  gap: 12px;
+  padding: 12px 16px 16px;
+}
+
+.notice {
+  align-self: stretch;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.page-header p {
+  font-size: 12px;
+}
+
+.module-card {
+  align-self: stretch;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.mention-form {
+  align-self: stretch;
+}
+
+.mention-form .field {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 2px;
+}
+
+.mention-form input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+details {
+  align-self: stretch;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--accent);
+}

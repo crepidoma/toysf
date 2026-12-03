@@ -1,0 +1,16 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: Lightning のスタイルは詳細度が高く、指定する幅も変わりうるので、!important で上書きする。 */
+
+/*
+ * 右側の列(グループの詳細、ファイル、メンバー、トピックの説明など)を隠し、本文の列を全幅に広げる。
+ * グループとトピックのレコードページは、どちらも .row-main の中に .region-main と .region-sidebar-right を並べる構成。
+ * 属性は、補正の対象の画面(.oneContent)に page-tweaker.ts が付ける。フィードが右側の列にある画面には付けない。
+ */
+.oneContent[data-sf-toys-hide-sidebar] .row-main > .region-sidebar-right {
+  display: none !important;
+}
+
+.oneContent[data-sf-toys-hide-sidebar] .row-main > .region-main {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}

@@ -1,0 +1,180 @@
+:root {
+  --fg: #1f2328;
+  --bg: #ffffff;
+  --muted: #59636e;
+  --border: #d1d9e0;
+  --accent: #0b5cab;
+  --accent-fg: #ffffff;
+  --notice-bg: #f3f6f9;
+  --error: #ba0517;
+
+  color-scheme: light dark;
+  accent-color: var(--accent);
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--fg);
+  background-color: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6edf3;
+    --bg: #1b1f24;
+    --muted: #9198a1;
+    --border: #3d444d;
+    --accent: #4c9aff;
+    --accent-fg: #0d1117;
+    --notice-bg: #262c33;
+    --error: #ff7b72;
+  }
+}
+
+body {
+  margin: 0;
+  /* Chrome は拡張機能のページに body の文字を 75% にする CSS を注入するので、:root のサイズに戻す。 */
+  font-size: inherit;
+}
+
+button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 押せないボタンは、カーソルを合わせても押せるように見せない。 */
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+button.link {
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+input.switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 17px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--notice-bg);
+  cursor: pointer;
+}
+
+input.switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+input.switch:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input.switch:checked::before {
+  transform: translateX(13px);
+  background: var(--accent-fg);
+}
+
+input.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  input.switch,
+  input.switch::before {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.15s ease;
+  }
+}
+
+@media (forced-colors: active) {
+  input.switch {
+    border-color: ButtonText;
+    background: Canvas;
+  }
+
+  input.switch::before {
+    background: ButtonText;
+  }
+
+  input.switch:checked {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  input.switch:checked::before {
+    background: HighlightText;
+  }
+}
+
+.switch-label {
+  cursor: pointer;
+}
+
+h1 {
+  font-size: 16px;
+}
+
+h2 {
+  font-size: 14px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notice {
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--notice-bg);
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+}
