@@ -1,6 +1,6 @@
-// Chatter は「投稿を展開」のクリックを処理する中で、その投稿の本文へフォーカスを移し、その位置までスクロールする。
-// 自動展開でもフォーカスが移るので、最後に展開した投稿の位置までスクロールし、利用者が入力中の欄からもフォーカスが外れる。
-// そこで、自動展開のクリックを処理している間は、本文へフォーカスを移さないようにする。自動展開は利用者の操作ではないため。
+// Chatter は「投稿を展開」のクリック処理中に投稿本文 (.cuf-body) へ同期的に、
+// 「コメントをさらに表示」の読み込み完了後に追加コメントの投稿者リンク (a.cuf-entityLink) へ非同期的に focus() を呼び、
+// その位置までスクロールする。自動展開は利用者の操作ではないため、自動展開中のフォーカス移動だけを抑止する。
 // 利用者が自分で展開したときは、これまでどおりフォーカスが移る。
 // ページのスクリプトが呼ぶ focus() を置き換えるため、main world で、ページのスクリプトより前に実行する。
 export default defineContentScript({
@@ -13,7 +13,11 @@ export default defineContentScript({
     const originalFocus = HTMLElement.prototype.focus;
 
     HTMLElement.prototype.focus = function focus(this: HTMLElement, options?: FocusOptions) {
-      if (document.documentElement.hasAttribute(AUTO_EXPANDING_ATTRIBUTE) && this.matches(EXPANDED_BODY_SELECTOR)) {
+      const root = document.documentElement;
+      if (root.hasAttribute(AUTO_EXPANDING_ATTRIBUTE) && this.matches(EXPANDED_BODY_SELECTOR)) {
+        return;
+      }
+      if (root.hasAttribute(AUTO_EXPANDING_COMMENTS_ATTRIBUTE) && this.matches(EXPANDED_COMMENT_FOCUS_SELECTOR)) {
         return;
       }
       originalFocus.call(this, options);

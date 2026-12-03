@@ -5,7 +5,7 @@ import { parseSettings, type Settings, serializeSettings } from './settings-file
 
 const settings: Settings = {
   modules: { chatterTweaks: true, chatterReplacer: true, queryLogin: false },
-  chatterTweaks: { autoExpand: true, hideSidebar: false },
+  chatterTweaks: { autoExpand: true, expandComments: true, hideSidebar: false },
   pageScope: {
     mode: 'deny',
     entries: [
@@ -80,7 +80,14 @@ describe('parseSettings', () => {
   });
 
   it('補正のオン、オフが真偽値でなければ読み込まない', () => {
-    assert.deepEqual(parseSettings(fileWith({ chatterTweaks: { autoExpand: 'yes', hideSidebar: true } })), { ok: false, error: 'invalid' });
+    assert.deepEqual(parseSettings(fileWith({ chatterTweaks: { autoExpand: 'yes', expandComments: true, hideSidebar: true } })), {
+      ok: false,
+      error: 'invalid',
+    });
+    assert.deepEqual(parseSettings(fileWith({ chatterTweaks: { autoExpand: true, expandComments: 'yes', hideSidebar: true } })), {
+      ok: false,
+      error: 'invalid',
+    });
   });
 
   it('適用方式が allow か deny でなければ読み込まない', () => {
@@ -155,7 +162,7 @@ describe('parseSettings', () => {
       ok: true,
       settings: {
         modules: { chatterTweaks: true, chatterReplacer: true, queryLogin: false },
-        chatterTweaks: { autoExpand: false, hideSidebar: true },
+        chatterTweaks: { autoExpand: false, expandComments: true, hideSidebar: true },
         pageScope: settings.pageScope,
         chatterReplacer: [],
       },

@@ -11,7 +11,7 @@ SF Toys (以下「本拡張機能」) が扱う情報と、その扱い方を説
 本拡張機能は、次の情報を保存します。
 
 - モジュール設定: 各補助モジュール (Chatter 表示改善、Chatter テキスト置換、クエリーログイン) のオン、オフ
-- Chatter 表示改善の設定: 「投稿を展開」の自動クリックと右側の列の非表示のオン、オフ、適用する画面の方式 (ホワイトリストまたはブラックリスト)
+- Chatter 表示改善の設定: 「投稿を展開」「コメントをさらに表示」の自動クリックと右側の列の非表示のオン、オフ、適用する画面の方式 (ホワイトリストまたはブラックリスト)
 - 登録した画面: 利用者がポップアップで登録した画面ごとに、Salesforce のレコード ID、画面の名前 (登録したときのタブのタイトルから作成したもの)、組織の Lightning Experience のホスト名
 - 登録した置換ルール: 利用者が登録したルールの種類 (メンション、定型文、日時)、対象組織のホスト名 (任意)、置換する文字、表示名、Salesforce ID、置換後のテキスト、日時フォーマットおよび日数オフセット
 
@@ -52,7 +52,7 @@ This policy describes what information SF Toys ("the extension") handles and how
 The extension stores the following information:
 
 - Module settings: whether each helper module (Chatter readability, Chatter text replacer, Query login) is enabled
-- Chatter readability settings: whether automatically clicking "Expand Post" and hiding the right column are on, and the scope mode (allowlist or blocklist)
+- Chatter readability settings: whether automatically clicking "Expand Post" and "View more comments" and hiding the right column are on, and the scope mode (allowlist or blocklist)
 - Registered pages: for each page the user registers from the popup, the Salesforce record ID, the page name (derived from the tab title at registration time), and the Lightning Experience host name of the org
 - Registered replacement rules: for each rule registered by the user, the rule type (mention, snippet, or date/time), optional org host name, keyword, display name, Salesforce ID, replacement text, date/time format, and day offset
 

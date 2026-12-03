@@ -53,7 +53,11 @@ export function serializeSettings({ modules, chatterTweaks, pageScope, chatterRe
       chatterReplacer: modules.chatterReplacer,
       queryLogin: modules.queryLogin,
     },
-    chatterTweaks: { autoExpand: chatterTweaks.autoExpand, hideSidebar: chatterTweaks.hideSidebar },
+    chatterTweaks: {
+      autoExpand: chatterTweaks.autoExpand,
+      expandComments: chatterTweaks.expandComments,
+      hideSidebar: chatterTweaks.hideSidebar,
+    },
     pageScope: {
       mode: pageScope.mode,
       entries: pageScope.entries.map(({ recordId, label, host }) => ({ recordId, label, host })),
@@ -87,7 +91,15 @@ function parseTweaks(value: unknown): ChatterTweaks | undefined {
   if (!isObject(value) || typeof value.autoExpand !== 'boolean' || typeof value.hideSidebar !== 'boolean') {
     return undefined;
   }
-  return { autoExpand: value.autoExpand, hideSidebar: value.hideSidebar };
+  // 旧設定ファイル (Readable Chatter v1 等) には expandComments がないため、未指定なら既定値 (true) にする。
+  if (value.expandComments !== undefined && typeof value.expandComments !== 'boolean') {
+    return undefined;
+  }
+  return {
+    autoExpand: value.autoExpand,
+    expandComments: value.expandComments ?? true,
+    hideSidebar: value.hideSidebar,
+  };
 }
 
 function parseEntry(value: unknown): PageScopeEntry | undefined {

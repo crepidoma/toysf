@@ -6,7 +6,7 @@ common:
   modules:
     chatterTweaks:
       name: Chatter readability
-      description: Automatically expands long Chatter posts and hides the right column to show the feed at full width.
+      description: Automatically expands long Chatter posts and comments, and hides the right column to show the feed at full width.
     chatterReplacer:
       name: Chatter text replacer
       description: Replaces registered keywords with Chatter mentions, snippets, or formatted dates in Chatter editors.
@@ -17,6 +17,7 @@ common:
   replacerHeading: Chatter text replacer
   queryLoginHeading: Query login
   autoExpand: Automatically click "Expand Post"
+  expandComments: Automatically click "View more comments"
   hideSidebar: Hide the right column and show posts at full width
   kind:
     user: User

@@ -6,7 +6,7 @@ common:
   modules:
     chatterTweaks:
       name: Chatter 表示改善
-      description: 長い Chatter 投稿を自動で展開し、右側の列を隠してフィードを全幅で表示します。
+      description: 長い Chatter 投稿や折りたたまれたコメントを自動で展開し、右側の列を隠してフィードを全幅で表示します。
     chatterReplacer:
       name: Chatter テキスト置換
       description: Chatter の入力欄で、登録したキーワードをメンション、定型文、または日時に変換します。
@@ -17,6 +17,7 @@ common:
   replacerHeading: Chatter テキスト置換
   queryLoginHeading: クエリーログイン
   autoExpand: 「投稿を展開」を自動でクリックする
+  expandComments: 「コメントをさらに表示」を自動でクリックする
   hideSidebar: 右側の列を隠して、本文を全幅で表示する
   kind:
     user: ユーザー

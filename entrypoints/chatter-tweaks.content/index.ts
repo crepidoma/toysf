@@ -27,6 +27,7 @@ export default defineContentScript({
       tweaker.update({
         recordId: extractRecordId(currentUrl),
         autoExpand: active && tweaks.autoExpand,
+        expandComments: active && tweaks.expandComments,
         hideSidebar: active && tweaks.hideSidebar,
       });
     };

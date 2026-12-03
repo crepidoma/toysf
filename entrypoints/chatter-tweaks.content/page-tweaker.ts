@@ -18,10 +18,20 @@ const FEED_IN_SIDEBAR_SELECTOR = `:scope ${SIDEBAR_SELECTOR} .cuf-feed`;
 // 省略していない投稿とコメントにもリンクはあり、そちらには .hidden が付く。
 const MORE_LINK_SELECTOR = 'a.cuf-more:not(.hidden)';
 
+// 「コメントをさらに表示」は .cuf-showMoreComments 内の LWC ボタンとして描画される。
+const MORE_COMMENTS_BUTTON_SELECTOR = '.cuf-showMoreComments button:not([disabled]):not([aria-disabled="true"])';
+const FEED_ITEM_SELECTOR = '.cuf-feedItem, article, .cuf-element';
+const COMMENT_ITEM_SELECTOR = '.cuf-commentItem, .cuf-commentLi, [class*="commentItem"]';
+// 通信エラー等でボタンが消えない場合に無限クリックしないよう、1 投稿あたりの最大自動展開回数を制限する。
+const MAX_COMMENT_EXPAND_CLICKS_PER_ITEM = 20;
+// 「コメントをさらに表示」の読み込み完了後に Chatter が非同期で focus() を呼ぶまでの抑止時間 (ms)。
+const COMMENT_FOCUS_SUPPRESS_MS = 3000;
+
 export type PageTweaks = {
   /** URL のレコード ID。レコードページ以外では undefined。 */
   recordId: string | undefined;
   autoExpand: boolean;
+  expandComments: boolean;
   hideSidebar: boolean;
 };
 
@@ -36,13 +46,33 @@ export type PageTweaker = {
 };
 
 export function createPageTweaker(): PageTweaker {
-  let tweaks: PageTweaks = { recordId: undefined, autoExpand: false, hideSidebar: false };
+  let tweaks: PageTweaks = { recordId: undefined, autoExpand: false, expandComments: false, hideSidebar: false };
   // クリックしても描き直されずにリンクが残った場合に、同じリンクを何度もクリックしないようにする。
-  const clicked = new WeakSet<Element>();
+  const clickedMoreLinks = new WeakSet<Element>();
+  // 「コメントをさらに表示」ボタンが複数ページ読み込みで再利用される場合、コメント数が増えたときだけ再クリックする。
+  const clickedCommentButtons = new WeakMap<Element, number>();
+  const commentClicksPerItem = new WeakMap<Element, number>();
+  let commentFocusTimer: number | undefined;
   let frameRequested = false;
   // レコードページ以外の画面は .active で特定するが、URL が変わった時点では、まだ移動前の画面が .active のまま。
   // 補正しない画面から移動するときは、移動前の画面を補正してしまわないように、.active でなくなるまで対象から外す。
   let leavingPages = new Set<Element>();
+
+  const clearCommentFocusSuppression = () => {
+    if (commentFocusTimer !== undefined) {
+      window.clearTimeout(commentFocusTimer);
+      commentFocusTimer = undefined;
+    }
+    document.documentElement.removeAttribute(AUTO_EXPANDING_COMMENTS_ATTRIBUTE);
+  };
+
+  const suppressCommentFocusTemporarily = () => {
+    document.documentElement.setAttribute(AUTO_EXPANDING_COMMENTS_ATTRIBUTE, '');
+    if (commentFocusTimer !== undefined) {
+      window.clearTimeout(commentFocusTimer);
+    }
+    commentFocusTimer = window.setTimeout(clearCommentFocusSuppression, COMMENT_FOCUS_SUPPRESS_MS);
+  };
 
   const targetPages = (): Element[] => {
     if (tweaks.recordId === undefined) {
@@ -59,7 +89,8 @@ export function createPageTweaker(): PageTweaker {
 
   const sync = () => {
     frameRequested = false;
-    const pages = tweaks.autoExpand || tweaks.hideSidebar ? targetPages() : [];
+    const anyActive = tweaks.autoExpand || tweaks.expandComments || tweaks.hideSidebar;
+    const pages = anyActive ? targetPages() : [];
     const sidebarPages = tweaks.hideSidebar ? pages.filter((page) => page.querySelector(FEED_IN_SIDEBAR_SELECTOR) === null) : [];
 
     for (const page of document.querySelectorAll(`[${HIDE_SIDEBAR_ATTRIBUTE}]`)) {
@@ -74,8 +105,8 @@ export function createPageTweaker(): PageTweaker {
     if (tweaks.autoExpand) {
       for (const page of pages) {
         for (const link of page.querySelectorAll<HTMLAnchorElement>(MORE_LINK_SELECTOR)) {
-          if (!clicked.has(link)) {
-            clicked.add(link);
+          if (!clickedMoreLinks.has(link)) {
+            clickedMoreLinks.add(link);
             // Chatter がクリックの処理の中で投稿へフォーカスを移さないように、chatter-focus.content.ts に伝える。
             // click() はページのクリックの処理を同期的に実行するので、戻ったら属性を外す。
             document.documentElement.setAttribute(AUTO_EXPANDING_ATTRIBUTE, '');
@@ -85,6 +116,27 @@ export function createPageTweaker(): PageTweaker {
               document.documentElement.removeAttribute(AUTO_EXPANDING_ATTRIBUTE);
             }
           }
+        }
+      }
+    }
+
+    if (tweaks.expandComments) {
+      for (const page of pages) {
+        for (const button of page.querySelectorAll<HTMLButtonElement>(MORE_COMMENTS_BUTTON_SELECTOR)) {
+          const feedItem = button.closest(FEED_ITEM_SELECTOR) ?? page;
+          const clicks = commentClicksPerItem.get(feedItem) ?? 0;
+          if (clicks >= MAX_COMMENT_EXPAND_CLICKS_PER_ITEM) {
+            continue;
+          }
+          const commentCount = feedItem.querySelectorAll(COMMENT_ITEM_SELECTOR).length;
+          if (clickedCommentButtons.get(button) === commentCount) {
+            continue;
+          }
+          clickedCommentButtons.set(button, commentCount);
+          commentClicksPerItem.set(feedItem, clicks + 1);
+          // 追加コメントの読み込み完了後に非同期で呼ばれる focus() を抑止する。
+          suppressCommentFocusTemporarily();
+          button.click();
         }
       }
     }
@@ -106,14 +158,15 @@ export function createPageTweaker(): PageTweaker {
     update(next) {
       tweaks = next;
       observer.disconnect();
-      if (tweaks.autoExpand || tweaks.hideSidebar) {
+      if (tweaks.autoExpand || tweaks.expandComments || tweaks.hideSidebar) {
         observer.observe(document.body, { childList: true, subtree: true });
       }
       sync();
     },
     dispose() {
       observer.disconnect();
-      tweaks = { recordId: undefined, autoExpand: false, hideSidebar: false };
+      clearCommentFocusSuppression();
+      tweaks = { recordId: undefined, autoExpand: false, expandComments: false, hideSidebar: false };
       sync();
     },
   };
