@@ -3,7 +3,7 @@ export type LoginCredentials = {
   pw: string;
 };
 
-/** ログイン補助モジュールに必要な任意権限とホスト権限。 */
+/** クエリーログインモジュールに必要な任意権限とホスト権限。 */
 export const QUERY_LOGIN_PERMISSIONS = {
   permissions: ['webRequest', 'webNavigation'],
   origins: ['https://*.salesforce.com/*'],

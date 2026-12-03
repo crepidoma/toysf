@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-/** ログイン補助に必要な任意権限(`webRequest`, `webNavigation`, `https://*.salesforce.com/*`)が付与されているか。読み込むまでは undefined。 */
+/** クエリーログインに必要な任意権限(`webRequest`, `webNavigation`, `https://*.salesforce.com/*`)が付与されているか。読み込むまでは undefined。 */
 export function useQueryLoginPermission(): boolean | undefined {
   const [granted, setGranted] = useState<boolean>();
 

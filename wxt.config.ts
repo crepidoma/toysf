@@ -14,7 +14,7 @@ export default defineConfig({
     // activeTab: ポップアップを開いたタブの URL を読み、組織や画面、メンション先を登録するため。
     // scripting: 利用者が許可した組織にだけ、有効なモジュールのスクリプトを登録・実行するため。
     permissions: ['storage', 'activeTab', 'scripting'],
-    // ログイン補助を有効にした利用者だけに要求する任意権限。
+    // クエリーログインを有効にした利用者だけに要求する任意権限。
     optional_permissions: ['webRequest', 'webNavigation'],
     // インストール時にはホスト権限を要求せず、利用者が組織やモジュールを有効にしたときに許可する。
     optional_host_permissions: [LIGHTNING_HOSTS, MY_SALESFORCE_HOSTS, SALESFORCE_LOGIN_HOSTS],

@@ -88,7 +88,7 @@ function detachQueryLoginListeners(): void {
   }
 }
 
-/** 許可されている組織と有効なモジュールに応じて、content script とログイン補助リスナーを同期する。 */
+/** 許可されている組織と有効なモジュールに応じて、content script とクエリーログインのリスナーを同期する。 */
 async function syncAll(): Promise<void> {
   const [{ origins = [] }, modules, hasQueryLoginPermission] = await Promise.all([
     browser.permissions.getAll(),

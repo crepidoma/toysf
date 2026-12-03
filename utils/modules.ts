@@ -8,7 +8,7 @@ export type ModulesState = {
   chatterTweaks: boolean;
   /** Chatter メンション置換(キーワードのメンション変換)。 */
   chatterMentions: boolean;
-  /** クエリー文字列ログイン補助(既定でオフ。任意権限が必要)。 */
+  /** クエリーログイン(既定でオフ。任意権限が必要)。 */
   queryLogin: boolean;
 };
 

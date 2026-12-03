@@ -11,11 +11,11 @@ common:
       name: Chatter mentions
       description: Replaces registered keywords with Chatter mentions in Chatter editors.
     queryLogin:
-      name: Query string login
-      description: Auto-fills Salesforce login credentials passed via un and pw URL query parameters (off by default; requires extra permissions).
+      name: Query login
+      description: Auto-fills Salesforce login credentials passed via un and pw URL query parameters (requires extra permissions).
   tweaksHeading: Chatter readability
   mentionsHeading: Chatter mentions
-  queryLoginHeading: Query string login
+  queryLoginHeading: Query login
   autoExpand: Automatically click "Expand Post"
   hideSidebar: Hide the right column and show posts at full width
   kind:
@@ -61,7 +61,7 @@ options:
   tabGeneral: General
   tabChatterTweaks: Chatter readability
   tabChatterMentions: Chatter mentions
-  tabQueryLogin: Query string login
+  tabQueryLogin: Query login
   modulesHeading: Modules
   modulesDescription: Turn each helper module on or off. Scripts run only for enabled modules on enabled orgs.
   moduleEnabled: Enable this module
@@ -97,7 +97,7 @@ options:
   mentionsDeleteSelected: Delete selected mentions ($1)
   queryLoginPermissionMissing: This module is enabled in settings, but its required permissions have not been granted yet.
   queryLoginGrantPermission: Grant permissions
-  queryLoginPermissionDenied: Required permissions were not granted, so Query string login was not enabled.
+  queryLoginPermissionDenied: Required permissions were not granted, so Query login was not enabled.
   queryLoginUsageHeading: How it works
   queryLoginUsageDescription: Open a Salesforce login URL that includes un and pw query parameters to fill in the username and password automatically and submit the login form.
   queryLoginPermissionsNote: Enabling this module requests optional webRequest, webNavigation, and https://*.salesforce.com/* permissions so credentials remain available across Salesforce login redirects.

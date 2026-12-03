@@ -33,13 +33,13 @@ Node.js 24 以降と pnpm を使う。
 
 | パス | 内容 |
 | --- | --- |
-| `entrypoints/background.ts` | 許可された組織と有効なモジュールに応じて content script を動的登録し、ログイン補助有効時は任意権限の `webRequest`/`webNavigation` リスナーを管理する |
+| `entrypoints/background.ts` | 許可された組織と有効なモジュールに応じて content script を動的登録し、クエリーログイン有効時は任意権限の `webRequest`/`webNavigation` リスナーを管理する |
 | `entrypoints/chatter-tweaks.content/` | Chatter 表示改善(投稿の自動展開と右側の列の非表示)を行う content script(isolated world) |
 | `entrypoints/chatter-focus.content.ts` | 自動展開した後に Chatter が投稿へフォーカスを移さないようにする content script(main world) |
 | `entrypoints/chatter-mentions.content/` | Chatter メンション置換(登録キーワードのメンション変換)を行う content script(isolated world) |
 | `entrypoints/popup/` | ポップアップ。今開いている画面に関する操作(組織許可、表示改善の対象登録、メンションのクイック登録)を配置する |
-| `entrypoints/options/` | 設定ページ。タブで「全般」「Chatter 表示改善」「Chatter メンション置換」「ログイン補助」を管理し、設定をエクスポート、インポートする |
-| `utils/` | モジュール管理(`modules.ts`)、URL 判定(`record-url.ts`)、メンション置換(`chatter-mentions.ts`)、ログイン補助(`query-login.ts`)、設定保存(`vault.ts`)、設定ファイル入出力(`settings-file.ts`) |
+| `entrypoints/options/` | 設定ページ。タブで「全般」「Chatter 表示改善」「Chatter メンション置換」「クエリーログイン」を管理し、設定をエクスポート、インポートする |
+| `utils/` | モジュール管理(`modules.ts`)、URL 判定(`record-url.ts`)、メンション置換(`chatter-mentions.ts`)、クエリーログイン(`query-login.ts`)、設定保存(`vault.ts`)、設定ファイル入出力(`settings-file.ts`) |
 | `hooks/`、`components/` | ポップアップと設定ページで共有する React のフックとコンポーネント(`Switch.tsx` など) |
 | `locales/` | 表示する文言(`en.yml` が既定、`ja.yml`)。拡張機能の名前と説明もここにある |
 | `assets/icon.svg` | アイコンの元の画像。ビルド時に各サイズの PNG を生成する |
@@ -51,7 +51,7 @@ content script はすべて `registration: 'runtime'` で、マニフェスト�
 
 - フェーズ 1(実装済み): 共通基盤(モジュール管理・組織権限管理・タブ付き設定画面) + Chatter 表示改善(`readable-chatter` 移植)
 - フェーズ 2(実装済み): Chatter メンション置換(`salesforce-chatter-mentions-replacer` 相当)
-- フェーズ 3(実装済み): クエリー文字列ログイン補助(`salesforce-login-via-query-strings` 移植、既定オフ・`optional_permissions` + `scripting.executeScript`)
+- フェーズ 3(実装済み): クエリーログイン(`salesforce-login-via-query-strings` 移植、既定オフ・`optional_permissions` + `scripting.executeScript`)
 
 ## Salesforce の画面について分かっていること
 
