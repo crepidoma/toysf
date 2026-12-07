@@ -40,6 +40,12 @@ describe('isPageInScope', () => {
     assert.equal(isPageInScope(LISTED_URL, scope), true);
   });
 
+  it('Chatter レコードページ (/lightning/page/chatter/record/<ID>) の URL も同じレコードとして判定する', () => {
+    const chatterRecordUrl = 'https://example.lightning.force.com/lightning/page/chatter/record/0F9000000000001AAA';
+    assert.equal(isPageInScope(chatterRecordUrl, { mode: 'allow', entries }), true);
+    assert.equal(isPageInScope(chatterRecordUrl, { mode: 'deny', entries }), false);
+  });
+
   it('同じレコード ID でも、登録した組織と違う組織の画面は登録した画面とみなさない', () => {
     // Full sandbox などは本番のレコードを ID ごとコピーするので、同じ ID の画面がほかの組織にもある。
     const sandboxUrl = 'https://example--full.sandbox.lightning.force.com/lightning/r/CollaborationGroup/0F9000000000001AAA/view';

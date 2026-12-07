@@ -135,8 +135,9 @@ export function validateReplacementDraft(draft: ReplacementRuleDraft, existing: 
 }
 
 // ユーザーとグループのレコードページ URL は `/lightning/r/(User|CollaborationGroup)/<ID>/view`、
-// またはオブジェクト名省略の `/lightning/r/<ID>/view` の形。
-const MENTION_RECORD_PATH = /^\/lightning\/r\/(?:(?:User|CollaborationGroup)\/)?([A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?)(?:\/|$)/;
+// オブジェクト名省略の `/lightning/r/<ID>/view`、または `/lightning/page/chatter/record/<ID>` の形。
+const MENTION_RECORD_PATH =
+  /^\/lightning\/(?:r\/(?:(?:User|CollaborationGroup)\/)?|page\/chatter\/record\/)([A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?)(?:\/|$)/;
 
 /**
  * ユーザーまたはグループのレコードページを開いている場合、メンション登録フォームの初期値を返す。

@@ -112,8 +112,15 @@ describe('extractRecordId', () => {
     );
   });
 
+  it('Chatter レコードページ (/lightning/page/chatter/record/<ID>) の URL から ID を取り出す', () => {
+    assert.equal(extractRecordId('https://example.lightning.force.com/lightning/page/chatter/record/0F9000000000001AAA'), '0F9000000000001AAA');
+    assert.equal(extractRecordId('https://example.lightning.force.com/lightning/page/chatter/record/0TO000000000001'), '0TO000000000001');
+    assert.equal(extractRecordId('https://example.lightning.force.com/lightning/page/chatter/record/001000000000001AAA?ws=1'), '001000000000001AAA');
+  });
+
   it('レコードページ以外の URL では undefined を返す', () => {
     assert.equal(extractRecordId('https://example.lightning.force.com/lightning/page/chatter'), undefined);
+    assert.equal(extractRecordId('https://example.lightning.force.com/lightning/page/chatter/record/not-an-id'), undefined);
     assert.equal(extractRecordId('https://example.lightning.force.com/lightning/o/Account/list'), undefined);
     assert.equal(extractRecordId('https://example.my.salesforce.com/lightning/r/Account/001000000000001AAA/view'), undefined);
   });

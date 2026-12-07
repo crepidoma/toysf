@@ -5,9 +5,10 @@ const LIGHTNING_HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.lightning\.force\.com$/i;
 // My Domain のホスト(`<domain>.my.salesforce.com`、sandbox の `<domain>--<name>.sandbox.my.salesforce.com` など)。
 const MY_SALESFORCE_HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.my\.salesforce\.com$/i;
 
-// レコードページの URL は `/lightning/r/<オブジェクト名>/<ID>/<アクション>` か `/lightning/r/<ID>/<アクション>`。
+// レコードページの URL は `/lightning/r/<オブジェクト名>/<ID>/<アクション>`、
+// `/lightning/r/<ID>/<アクション>`、または `/lightning/page/chatter/record/<ID>`。
 // ID は大文字と小文字を区別する 15 桁か、それに 3 桁のチェックサムを付けた 18 桁。
-const RECORD_PATH = /^\/lightning\/r\/(?:[A-Za-z0-9_]+\/)?([A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?)(?:\/|$)/;
+const RECORD_PATH = /^\/lightning\/(?:r\/(?:[A-Za-z0-9_]+\/)?|page\/chatter\/record\/)([A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?)(?:\/|$)/;
 
 const RECORD_ID = /^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$/;
 

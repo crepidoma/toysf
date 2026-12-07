@@ -168,6 +168,23 @@ describe('extractMentionCandidate', () => {
         sfid: '0F9000000000001AAA',
       },
     );
+    assert.deepEqual(
+      extractMentionCandidate('https://example.lightning.force.com/lightning/page/chatter/record/0F9000000000001AAA', '日報 | Salesforce'),
+      {
+        type: 'mention',
+        host: 'example.lightning.force.com',
+        source: '@{日報}',
+        name: '日報',
+        sfid: '0F9000000000001AAA',
+      },
+    );
+    assert.equal(
+      extractMentionCandidate(
+        'https://example.lightning.force.com/lightning/page/chatter/record/0TO000000000001AAA',
+        '開発部 | トピック | Salesforce',
+      ),
+      undefined,
+    );
   });
 });
 
