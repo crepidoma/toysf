@@ -1,6 +1,7 @@
 import { formatDateRule, type ReplacementRule } from './chatter-replacer.ts';
 import type { ModulesState } from './modules.ts';
 import type { PageScope, PageScopeEntry } from './page-scope.ts';
+import { isHexColor, normalizePostAgeColorRules, type PostAgeColorRule } from './post-age-color.ts';
 import { isChatterHost, isLightningHost, isRecordId, isSameRecordId, normalizeChatterHost } from './record-url.ts';
 import type { ChatterTweaks } from './vault.ts';
 
@@ -77,6 +78,7 @@ export function serializeSettings({ modules, chatterTweaks, pageScope, chatterRe
       autoExpand: chatterTweaks.autoExpand,
       expandComments: chatterTweaks.expandComments,
       hideSidebar: chatterTweaks.hideSidebar,
+      postAgeColors: chatterTweaks.postAgeColors.map(({ daysAgo, color }) => ({ daysAgo, color })),
     },
     pageScope: {
       mode: pageScope.mode,
@@ -105,15 +107,40 @@ function parseModules(value: unknown): ModulesState | undefined {
   };
 }
 
+function parsePostAgeColors(value: unknown): PostAgeColorRule[] | undefined {
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  const rules: PostAgeColorRule[] = [];
+  for (const item of value) {
+    if (!isObject(item)) {
+      return undefined;
+    }
+    const { daysAgo, color } = item;
+    if (typeof daysAgo !== 'number' || !Number.isInteger(daysAgo) || daysAgo < 0 || typeof color !== 'string' || !isHexColor(color)) {
+      return undefined;
+    }
+    rules.push({ daysAgo, color });
+  }
+  return normalizePostAgeColorRules(rules);
+}
+
 function parseTweaks(value: unknown, allowMissingExpandComments: boolean): ChatterTweaks | undefined {
   if (!isObject(value) || typeof value.autoExpand !== 'boolean' || typeof value.hideSidebar !== 'boolean') {
+    return undefined;
+  }
+  const postAgeColors = parsePostAgeColors(value.postAgeColors);
+  if (postAgeColors === undefined) {
     return undefined;
   }
   if (value.expandComments === undefined) {
     if (!allowMissingExpandComments) {
       return undefined;
     }
-    return { autoExpand: value.autoExpand, expandComments: true, hideSidebar: value.hideSidebar };
+    return { autoExpand: value.autoExpand, expandComments: true, hideSidebar: value.hideSidebar, postAgeColors };
   }
   if (typeof value.expandComments !== 'boolean') {
     return undefined;
@@ -122,6 +149,7 @@ function parseTweaks(value: unknown, allowMissingExpandComments: boolean): Chatt
     autoExpand: value.autoExpand,
     expandComments: value.expandComments,
     hideSidebar: value.hideSidebar,
+    postAgeColors,
   };
 }
 

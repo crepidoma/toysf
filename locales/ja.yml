@@ -79,6 +79,17 @@ options:
   modulesDescription: 使用する補助機能ごとにオン、オフを切り替えられます。有効なモジュールのスクリプトだけを、許可した組織で実行します。
   moduleEnabled: このモジュールを有効にする
   tweaksActionsHeading: 適用する補正
+  postAgeColorsHeading: 経過日数ごとの背景色
+  postAgeColorsDescription: 投稿やコメントの背景色を、何日前に投稿されたか (0 = 今日、1 = 昨日) に応じて色分けします。コメントはコメント自身の投稿日時で判定します。
+  postAgeColorColumnDays: 何日前
+  postAgeColorColumnColor: 背景色
+  postAgeColorUnitToday: 日前 (今日)
+  postAgeColorUnitOne: 日前
+  postAgeColorUnitMany: 日前
+  postAgeColorEditDaysAria: $1 の経過日数
+  postAgeColorsEmpty: 背景色のルールは登録されていません。
+  postAgeColorInvalidDays: 0 以上の整数を入力してください。
+  postAgeColorDuplicateDays: その日数のルールはすでに登録されています。
   orgsHeading: 有効にした組織
   orgsDescription: SF Toys は、有効にした組織の画面だけで動作します。組織を有効にするには、その組織の画面で拡張機能のポップアップを開きます。
   noOrgs: 有効にした組織はありません。

@@ -275,3 +275,61 @@ code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
 }
+
+.age-color-form {
+  align-self: stretch;
+}
+
+.age-color-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.age-color-days-field {
+  width: 140px;
+}
+
+.age-color-picker-field {
+  width: auto;
+}
+
+.age-color-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+}
+
+.age-color-picker input[type="color"] {
+  width: 36px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.age-color-row-days {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.age-color-row-days-input {
+  box-sizing: border-box;
+  width: 72px;
+  height: 28px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+.age-color-row-error {
+  margin-top: 4px;
+}

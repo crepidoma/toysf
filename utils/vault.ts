@@ -1,6 +1,7 @@
 import type { ReplacementRule } from './chatter-replacer.ts';
 import { DEFAULT_MODULES, type ModulesState } from './modules.ts';
 import type { PageScope } from './page-scope.ts';
+import type { PostAgeColorRule } from './post-age-color.ts';
 
 export type ChatterTweaks = {
   /** 「投稿を展開」を自動でクリックする。 */
@@ -9,12 +10,15 @@ export type ChatterTweaks = {
   expandComments: boolean;
   /** 右側の列 (グループの詳細、ファイル、メンバーなど) を隠す。 */
   hideSidebar: boolean;
+  /** 投稿・コメントの経過日数に応じた背景色ルール。 */
+  postAgeColors: PostAgeColorRule[];
 };
 
 export const DEFAULT_CHATTER_TWEAKS: ChatterTweaks = {
   autoExpand: true,
   expandComments: true,
   hideSidebar: true,
+  postAgeColors: [],
 };
 
 export const vault = {
@@ -24,7 +28,14 @@ export const vault = {
   }),
   chatterTweaks: storage.defineItem<ChatterTweaks>('local:chatterTweaks', {
     fallback: DEFAULT_CHATTER_TWEAKS,
-    version: 1,
+    version: 2,
+    migrations: {
+      2: (old: Omit<ChatterTweaks, 'postAgeColors'> & Partial<Pick<ChatterTweaks, 'postAgeColors'>>): ChatterTweaks => ({
+        ...DEFAULT_CHATTER_TWEAKS,
+        ...old,
+        postAgeColors: old.postAgeColors ?? [],
+      }),
+    },
   }),
   pageScope: storage.defineItem<PageScope>('local:pageScope', {
     fallback: { mode: 'allow', entries: [] },

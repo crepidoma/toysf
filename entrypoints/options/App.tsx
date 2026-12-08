@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 
+import { PostAgeColorsSection } from './PostAgeColorsSection.tsx';
 import { QueryLoginTab } from './QueryLoginTab.tsx';
 import { ReplacerTab } from './ReplacerTab.tsx';
 import { PendingOrgs, SelectableTable, SelectCell } from './shared.tsx';
@@ -486,6 +487,8 @@ function App() {
             <h2>{i18n.t('options.tweaksActionsHeading')}</h2>
             <TweaksToggles tweaks={tweaks} />
           </section>
+
+          <PostAgeColorsSection tweaks={tweaks} />
 
           <section className="stack">
             <h2>{i18n.t('options.scopeHeading')}</h2>

@@ -18,6 +18,7 @@ Salesforce の日々の画面操作を補助するツール集です。必要な
 ・長い投稿の「投稿を展開」を自動でクリックし、全文を表示します。
 ・折りたたまれたコメントの「コメントをさらに表示」を自動でクリックし、すべて表示します。
 ・右側の列 (グループの詳細、ファイル、メンバーなど) を隠し、フィードを全幅で表示します。
+・投稿やコメントの経過日数 (0 日前 = 今日、1 日前 = 昨日など) に応じて背景色を変えます。
 ・利用者が有効にした組織の、登録した画面 (グループやトピックなど) にだけ適用します。「登録した画面以外のすべてに適用する」方式にも切り替えられます。
 
 【Chatter テキスト置換】
@@ -44,6 +45,7 @@ Helper tools for everyday Salesforce operations. You can turn each module on or 
 - Automatically clicks "Expand Post" on long posts to show the full text.
 - Automatically clicks "View more comments" to expand collapsed comments.
 - Hides the right column (group details, files, members, and so on) and shows the feed at full width.
+- Highlights posts and comments with configurable background colors based on how many days ago they were posted.
 - Applies only to the pages you register (such as groups and topics) in the orgs you enable, or to all pages except registered ones.
 
 [Chatter text replacer]

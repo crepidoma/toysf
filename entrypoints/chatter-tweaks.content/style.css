@@ -14,3 +14,12 @@
   width: 100% !important;
   max-width: 100% !important;
 }
+
+/*
+ * 投稿本体 (article.cuf-feedElement) と各コメント (li.cuf-commentLi) の背景色を、それぞれの投稿日時に応じて変える。
+ * .cuf-element 全体ではなく article.cuf-feedElement に適用することで、コメント欄 (.cuf-feedback) と色分けを独立させる。
+ */
+.cuf-feedElement[data-sf-toys-age-bg],
+.cuf-commentLi[data-sf-toys-age-bg] {
+  background-color: var(--sf-toys-age-bg) !important;
+}

@@ -79,6 +79,17 @@ options:
   modulesDescription: Turn each helper module on or off. Scripts run only for enabled modules on enabled orgs.
   moduleEnabled: Enable this module
   tweaksActionsHeading: Tweaks to apply
+  postAgeColorsHeading: Background colors by post age
+  postAgeColorsDescription: Highlight Chatter posts and comments by how many calendar days ago they were posted (0 = today, 1 = yesterday). Each comment is evaluated using its own timestamp.
+  postAgeColorColumnDays: Days ago
+  postAgeColorColumnColor: Background color
+  postAgeColorUnitToday: days ago (Today)
+  postAgeColorUnitOne: day ago
+  postAgeColorUnitMany: days ago
+  postAgeColorEditDaysAria: Days ago for $1
+  postAgeColorsEmpty: No background color rules are registered.
+  postAgeColorInvalidDays: Enter a whole number of 0 or greater.
+  postAgeColorDuplicateDays: A rule for that number of days ago is already registered.
   orgsHeading: Enabled orgs
   orgsDescription: SF Toys runs only on pages of enabled orgs. To enable an org, open the extension popup on a page of that org.
   noOrgs: No orgs are enabled.

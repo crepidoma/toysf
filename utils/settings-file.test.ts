@@ -5,7 +5,15 @@ import { applyImportedSettings, parseSettings, type Settings, serializeSettings 
 
 const settings: Settings = {
   modules: { chatterTweaks: true, chatterReplacer: true, queryLogin: false },
-  chatterTweaks: { autoExpand: true, expandComments: true, hideSidebar: false },
+  chatterTweaks: {
+    autoExpand: true,
+    expandComments: true,
+    hideSidebar: false,
+    postAgeColors: [
+      { daysAgo: 0, color: '#fff8db' },
+      { daysAgo: 1, color: '#e8f4fd' },
+    ],
+  },
   pageScope: {
     mode: 'deny',
     entries: [
@@ -96,6 +104,32 @@ describe('parseSettings', () => {
       ok: false,
       error: 'invalid',
     });
+  });
+
+  it('背景色ルールは省略時に空配列となり、不正な値は読み込まない', () => {
+    const withoutColors = parseSettings(fileWith({ chatterTweaks: { autoExpand: true, expandComments: true, hideSidebar: false } }));
+    assert.equal(withoutColors.ok, true);
+    assert.deepEqual(
+      withoutColors.ok && withoutColors.imported.mode === 'replace' && withoutColors.imported.settings.chatterTweaks.postAgeColors,
+      [],
+    );
+
+    assert.deepEqual(
+      parseSettings(
+        fileWith({
+          chatterTweaks: { autoExpand: true, expandComments: true, hideSidebar: false, postAgeColors: [{ daysAgo: -1, color: '#fff8db' }] },
+        }),
+      ),
+      { ok: false, error: 'invalid' },
+    );
+    assert.deepEqual(
+      parseSettings(
+        fileWith({
+          chatterTweaks: { autoExpand: true, expandComments: true, hideSidebar: false, postAgeColors: [{ daysAgo: 0, color: 'red' }] },
+        }),
+      ),
+      { ok: false, error: 'invalid' },
+    );
   });
 
   it('適用方式が allow か deny でなければ読み込まない', () => {
@@ -212,7 +246,12 @@ describe('parseSettings', () => {
     const afterBoth = applyImportedSettings(afterReadable, parsedMentions.ok ? parsedMentions.imported : ({} as never));
 
     assert.deepEqual(afterBoth.modules, settings.modules);
-    assert.deepEqual(afterBoth.chatterTweaks, { autoExpand: false, expandComments: true, hideSidebar: true });
+    assert.deepEqual(afterBoth.chatterTweaks, {
+      autoExpand: false,
+      expandComments: true,
+      hideSidebar: true,
+      postAgeColors: settings.chatterTweaks.postAgeColors,
+    });
     assert.equal(afterBoth.pageScope.mode, 'allow');
     assert.deepEqual(
       afterBoth.pageScope.entries.map((e) => e.recordId),

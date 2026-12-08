@@ -29,6 +29,7 @@ export default defineContentScript({
         autoExpand: active && tweaks.autoExpand,
         expandComments: active && tweaks.expandComments,
         hideSidebar: active && tweaks.hideSidebar,
+        postAgeColors: active ? tweaks.postAgeColors : [],
       });
     };
 
