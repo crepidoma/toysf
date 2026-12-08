@@ -1,6 +1,6 @@
 {
   "name": "toysf",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Salesforce の画面操作を補助する非公式ブラウザー拡張機能 (SF Toys)",
   "type": "module",
